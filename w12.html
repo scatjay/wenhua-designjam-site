@@ -73,7 +73,7 @@ details.adv .advb{padding:0 16px 14px}
 
 <p class="eyebrow">文化遊戲松實作 · W12 · AI Studio 1/3</p>
 <h1>用 AI Studio，把你的畫面變成能動的樣板</h1>
-<p class="upd">最後更新：<b>2026-11-25 12:04</b></p>
+<p class="upd">最後更新：<b>2026-11-29 06:30</b></p>
 <p class="lede">上週你在 Figma 排了一頁單頁企劃（挑一個樣板、一句話說你想讓玩的人有什麼感覺）。這一週三步：【畫】請 <b>Claude</b> 接上 Figma，把企劃畫成 <b>3–5 個前後銜接的畫面</b>；【做】匯出後交給 <b>Google AI Studio</b>，做成能點的小遊戲；【改】同一個專案<b>依序改三種：玩法、介面、自選功能</b>。</p>
 <p class="lede"><b>今天課堂做完，期限不是讓你拖。</b>做到哪一階都可以交。</p>
 <p class="lede"><b>AI Studio 能開的專案數有上限。</b>這一份做好的專案，之後 W14、W16 都要回來接著用：每週沿用同一個專案，在裡面請它改，不要每次都開新的。看到「maximum number of cloud projects」的錯誤，就回到左側「My apps」開舊的那個繼續做。</p>
@@ -90,7 +90,7 @@ details.adv .advb{padding:0 16px 14px}
 每次修改後，在畫面框外的「Claude 協作日誌」文字框最下面追加一行：日期時間｜我請你做的事｜你改了什麼。
 所有文字用繁體中文，不要用真實姓名或學號。畫好後，列出每個畫面的名稱和跳轉清單給我。</pre><button type="button" data-copy="p12a">複製</button></div><p><b>做完的樣子：</b>Figma 裡有 3–5 個畫面和一張流程圖；畫面旁有一個「Claude 協作日誌」，每改一次多一行。</p></div></details><details class="stage"><summary><span class="sn">做</span><span class="st2">匯出 PNG，交給 AI Studio 做成可以點的版本</span><span class="sm">約 35 分鐘</span></summary><div class="sb"><p>Figma 用 Export 匯出每個畫面和流程圖的 PNG；到 aistudio.google.com/apps 開新專案，<b>名稱是「你的樣板＋題名」</b>，上傳全部 PNG，貼下面指令。AI 復述完，你對照 Figma 說「對」，它才開始做；生成要等好幾分鐘，不要重整、不要重送。</p><div class="pbox"><b>給 AI Studio 的指令（先復述，再做可點版本）</b><pre id="p12b">我附上幾張手機畫面和一張畫面流程圖。請先用文字告訴我：每個畫面叫什麼、有哪些文字和按鈕、每個按鈕會跳到哪一個畫面。先不要寫任何程式，等我說「對」再往下。
 我說「對」之後，請做出可以點的版本：所有按鈕的跳接都要做出來。畫面上的文字、顏色、版面照我附的圖，一個字都不要改，也不要多加沒有的畫面。</pre><button type="button" data-copy="p12b">複製</button></div><p><b>做完的樣子：</b>預覽打得開，每個按鈕都跳到對的畫面，文字跟你的 Figma 一樣；把預覽截圖貼進同一份 Figma 的「階段成品」區（放在 Claude 協作日誌旁），標「階段 1 可點版本」。</p></div></details><details class="stage"><summary><span class="sn">改</span><span class="st2">同一個專案，依序改三種</span><span class="sm">約 40 分鐘</span></summary><div class="sb"><p>還是同一個專案，不要開新的。三種修改依序做，每次：貼指令、等它改完、<b>從頭點一遍</b>；改完把預覽截圖貼進 Figma 的「階段成品」區（標「階段 2／3／4」），再在 Claude 協作日誌記一行。</p><p><b>改 1　讓核心玩法成立。</b>改完自己照三問玩一輪：能從開始一路玩到結果嗎？輸贏或分數的變化對嗎？按「再玩一次」會從頭開始嗎？</p><div class="pbox"><b>給 AI Studio 的指令（改 1：玩法）</b><pre id="p12c1">請把目前的專案做到可以從開始玩到結果：輸贏或分數要真的會變，結果畫面要顯示出來，結果畫面的「再玩一次」按下去要從頭開始。其他畫面、文字、顏色都不要動。</pre><button type="button" data-copy="p12c1">複製</button></div><p><b>改 2　整理介面。</b>對照你的 Figma，至少有兩處一致。</p><div class="pbox"><b>給 AI Studio 的指令（改 2：介面）</b><pre id="p12c2">請把按鈕、標題列、字級、顏色統一成我 Figma 裡的樣子，按鈕要有按下去的狀態（變色或縮一下）。已經做好的玩法、文字和畫面跳接都不要動。</pre><button type="button" data-copy="p12c2">複製</button></div><p><b>改 3　自選一個功能。</b>例如新事件、失敗後重試、計時、道具。</p><div class="pbox"><b>給 AI Studio 的指令（改 3：自選功能）</b><pre id="p12c3">請在目前的專案上只加一個功能：【你要的功能，例如：新事件／失敗後重試／計時／道具】。其他畫面、文字、顏色和已經做好的玩法、跳接都不要動。</pre><button type="button" data-copy="p12c3">複製</button></div><p><b>做完的樣子：</b>三種修改都做完，每次都點過；Figma 的階段成品區有 4 張圖（階段 1 可點版本，階段 2、3、4 各一種修改）。之後 W14、W16 都回這個專案接著做。</p></div></details></section>
-<section id="examples" data-kind="learn"><h2><span class="num">範例</span>12 個樣板的範例：打開 Figma 複製一份，改成你的題目</h2><p class="note">頁面不會只有一頁：每個樣板的範例都有「畫面流程」和「每個畫面的圖面設計」。打開範例 Figma 複製一份來改，或打開範例 AI Studio 看做出來的樣子；每段指令都有複製鈕，把【　】換成你自己的就能用。學生免費帳號用的模型是 Gemini 4 Hydrogen，結果可能和老師示範不同，以你自己的畫面為準。第一次打開範例 AI Studio 會出現一頁警告「這是別人做的 app」，那是 Google 的標準提醒，按「Continue to the app」就能玩；需要用 Google 帳號登入。</p><details class="stage ex" data-ex="avg"><summary><span class="st2">故事・通天冠</span></summary><div class="sb"><p class="note"><b>老師實測：可點版本的主路徑 4 個畫面都點得通，第一幕的文字和 Figma 逐字相同（11 句全中）；結局三種只驗到兩種，第三種沒驗到；沒有錄互動影片。AI Studio 專案名稱目前還是 AI 自己取的，不用管。</b></p><div class="demo-video"><p class="vt">看 83 秒說明片：故事範例從畫到改走一遍</p><video controls preload="metadata" playsinline src="video/w12/mg_w12_gushi.mp4?v=202611282310"><track kind="captions" srclang="zh-Hant" label="中文字幕" src="video/w12/mg_w12_gushi.vtt?v=202611282310" default></video></div><div class="exthumbs"><figure><img src="ex12/avg_1.jpg" alt="故事範例：改 1：人情與冠兩個數值、三種結局" loading="lazy"><figcaption>改 1：人情與冠兩個數值、三種結局</figcaption></figure><figure><img src="ex12/avg_2.jpg" alt="故事範例：改 2：整理介面" loading="lazy"><figcaption>改 2：整理介面</figcaption></figure><figure><img src="ex12/avg_3.jpg" alt="故事範例：改 3：結局的「這一局回顧」" loading="lazy"><figcaption>改 3：結局的「這一局回顧」</figcaption></figure></div><div class="pbox"><b>畫：給 Claude 的指令</b><pre id="ex-avg-1">請用 Figma 連接器，新建一份 Figma 檔，檔名「W12-故事-通天冠」，在裡面畫 3 個手機直式遊戲畫面（每個 390×844），畫面名稱依序是「1 開始」「2 第一幕 颱風過後」「3 結局 冠與人情」。
+<section id="examples" data-kind="learn"><h2><span class="num">範例</span>12 個樣板的範例：打開 Figma 複製一份，改成你的題目</h2><p class="note">頁面不會只有一頁：每個樣板的範例都有「畫面流程」和「每個畫面的圖面設計」。打開範例 Figma 複製一份來改，或打開範例 AI Studio 看做出來的樣子；每段指令都有複製鈕，把【　】換成你自己的就能用。學生免費帳號用的模型是 Gemini 4 Hydrogen，結果可能和老師示範不同，以你自己的畫面為準。第一次打開範例 AI Studio 會出現一頁警告「這是別人做的 app」，那是 Google 的標準提醒，按「Continue to the app」就能玩；需要用 Google 帳號登入。</p><details class="stage ex" data-ex="avg"><summary><span class="st2">故事・通天冠</span></summary><div class="sb"><p class="note"><b>老師實測：可點版本的主路徑 4 個畫面都點得通，第一幕的文字和 Figma 逐字相同（11 句全中）；結局三種只驗到兩種，第三種沒驗到；沒有錄互動影片。AI Studio 專案名稱目前還是 AI 自己取的，不用管。</b></p><div class="exthumbs"><figure><img src="ex12/avg_1.jpg" alt="故事範例：改 1：人情與冠兩個數值、三種結局" loading="lazy"><figcaption>改 1：人情與冠兩個數值、三種結局</figcaption></figure><figure><img src="ex12/avg_2.jpg" alt="故事範例：改 2：整理介面" loading="lazy"><figcaption>改 2：整理介面</figcaption></figure><figure><img src="ex12/avg_3.jpg" alt="故事範例：改 3：結局的「這一局回顧」" loading="lazy"><figcaption>改 3：結局的「這一局回顧」</figcaption></figure></div><div class="pbox"><b>畫：給 Claude 的指令</b><pre id="ex-avg-1">請用 Figma 連接器，新建一份 Figma 檔，檔名「W12-故事-通天冠」，在裡面畫 3 個手機直式遊戲畫面（每個 390×844），畫面名稱依序是「1 開始」「2 第一幕 颱風過後」「3 結局 冠與人情」。
 
 這是一個「故事」類遊戲（讀一段劇情、做選擇、走向不同結局），名字叫《通天冠》，副標「廟祝的一天｜改寫自《小封神》第一至三回」。你只畫畫面，不要改文字，文字照下面一字不差放進去：
 
@@ -124,7 +124,42 @@ details.adv .advb{padding:0 16px 14px}
 2. 「人情」與「冠」的數值列統一放在畫面上方同一排，字級相同，數字正負用不同顏色（正數偏暖色、負數偏冷色）。
 3. 按鈕被按下的瞬間要有按下狀態（顏色變深或微縮），移上去也有反應。
 4. 畫面上的文字一字不改（含全形標點與括號），只調整樣式與排列。不要刪掉原本的規則與載入檢查，也不要改掉已經加上的人情與冠的計算。</pre><button type="button" data-copy="ex-avg-4">複製</button></div><div class="pbox"><b>改 3：自選一個功能</b><pre id="ex-avg-5">請再加一個自選功能：在結局畫面（「結局」那一頁）加一個「這一局回顧」區塊，把玩家這一局每一次選擇依序列出來（一行一個，寫出按的是哪個按鈕的文字），並在最下面顯示最後的「人情」與「冠」數值。沒有選擇時顯示「這一局還沒有選擇」。再玩一次時回顧清空。畫面上原本的文字一字不改（含全形標點與括號），不要刪掉原本的規則、載入檢查、人情與冠的計算、已經整理過的按鈕樣式。</pre><button type="button" data-copy="ex-avg-5">複製</button></div><p><a class="exlink" data-slot="figma" href="https://www.figma.com/design/bydKgKtsNnSAyvsPpE9NRD" target="_blank" rel="noopener">打開範例 Figma</a>　<a class="exlink" data-slot="aistudio" href="https://aistudio.google.com/apps/f82b10e4-277c-4a46-b72f-0b0dbecfb09e" target="_blank" rel="noopener">打開範例 AI Studio</a></p></div></details>
-<details class="stage ex" data-ex="walk"><summary><span class="st2">走讀・走讀</span></summary><div class="sb"><p class="note"><b>製作中，課前補上。</b></p></div></details>
+<details class="stage ex" data-ex="walk"><summary><span class="st2">走讀・通天冠去哪了</span></summary><div class="sb"><p class="note"><b>老師實測：可點版本 5 個畫面的主路徑都點得通；結局只驗到「未滿 3 分」那一種，3 分以上的結局沒測到；AI 在第 2 站「銅鍍金」也多加了 1 分，這點照實寫進計分說明，沒有修掉；改 3 按「再玩一次」後分數歸 0（有驗）；畫面文字沒有全部逐字比對，沒有錄互動影片。第一次傳圖只收到 3 張，另補送一則把剩下的 3 張補上。</b></p><div class="exthumbs"><figure><img src="ex12/walk_1.jpg" alt="走讀範例：改 1：答對加分、答錯扣分，結局依分數分流" loading="lazy"><figcaption>改 1：答對加分、答錯扣分，結局依分數分流</figcaption></figure><figure><img src="ex12/walk_2.jpg" alt="走讀範例：改 2：整理介面" loading="lazy"><figcaption>改 2：整理介面</figcaption></figure><figure><img src="ex12/walk_3.jpg" alt="走讀範例：改 3：結局頁列出你走過的站" loading="lazy"><figcaption>改 3：結局頁列出你走過的站</figcaption></figure></div><div class="pbox"><b>畫：給 Claude 的指令</b><pre id="ex-walk-1">請用 Figma 連接器，新建一份 Figma 檔，檔名「W12-走讀-通天冠去哪了」，在裡面畫 3 個手機直式遊戲畫面（每個 390×844），畫面名稱依序是「1 開始」「2 第一站 靈祐宮」「3 答對回饋」。
+
+這是一個「走讀」類遊戲（沿著地圖一站一站走，每一站有人說話和一道題），名字叫《通天冠去哪了》。你只畫畫面，不要改文字，文字照下面一字不差放進去：
+
+【畫面 1 開始】大標題「通天冠去哪了」；副標「跟著《小封神》走一趟台南舊城（規則版）」；一顆主要按鈕「出發」。
+【畫面 2 第一站 靈祐宮】頂端站名「靈祐宮（小上帝廟）」，旁邊小標「廟」；中間一個廟祝對話框，內容：「唉，颱風才剛把廟吹壞，香火又稀，今天連米都不夠煮。（這是小說裡的廟；你今天看到的廟，可能熱鬧得多。）」「打銀街上有間當店，你跟著去。到了才知道這頂冠值多少。」；下方一道選擇題：「在《小封神》裡，「小上帝」這個名字最先指的是什麼？」三個選項：「一個小鎮的地名」「一個年紀很小的神」「一間很小的廟」；題目下方一行小提示「名字像什麼，不等於它是什麼。想想「赤崁樓東邊」。」。
+【畫面 3 答對回饋】標題「答對了」；一段文字「對。小鎮先叫小上帝，廟和神才跟著這樣叫。他不是小孩。」；站點進度列「靈祐宮（小上帝廟）→ 打銀街的當店 → 大天后宮（媽祖宮口）→ 北極殿（大上帝廟）→ 封神廟（海安宮一帶）」，第一站打勾；底部一顆按鈕「前往下一站」。
+
+畫風：台南舊城的暖色調（磚紅、米黃、墨綠）。所有按鈕大小一致、圓角相同；不要畫真實神像和人臉，人物用色塊與名牌。
+畫完請列出：①檔案連結 ②每個畫面的名稱與節點 ID ③你用了哪些顏色（色碼）。
+
+（等 Claude 畫完，再貼下面這一段，補第 4、5 個畫面與流程圖）
+
+請在同一個檔案、同一個 page（不要新增 page）繼續，不用改檔名：
+①再畫 2 個畫面（390×844，風格跟前面一致）：
+「4 第二站 打銀街的當店」：頂端站名「打銀街的當店」，旁邊小標「店」；一個櫃檯對話框：「通天冠？銅鍍金的，嗯……現在天庭行情不好，只能出行政整理價（意思是整頓裁減後的價）。」「五千錢，不二價。要當，就簽字。」；一道選擇題「原書裡，小上帝的通天冠是什麼材質？」三個選項：「純金」「銅鍍金」「白玉」。
+「5 結局」：標題「飽一頓，輸一半（工坊加的結局）」；一段文字「你把一半的錢換成米，神明們總算吃了一頓。另一半輸掉了，通天冠也還在當店。」；底部一顆按鈕「再玩一次」。
+②在畫面下方畫「畫面流程圖」：方框＝畫面，箭頭標「點哪裡」：1 開始→2 第一站（點「出發」）、2 第一站→3 答對回饋（點「一個小鎮的地名」）、3 答對回饋→4 第二站（點「前往下一站」）、4 第二站→5 結局（點「銅鍍金」）、5 結局→1 開始（點「再玩一次」）。
+③畫面框外放一個文字框，標題「Claude 協作日誌」，先補記三行，格式「日期時間｜我請你做的事｜你改了什麼」：畫 3 個畫面／補 2 個畫面與流程圖／（檔名我自己改）。之後我每請你改一次，你都在這個文字框最下面追加一行同樣格式。
+改完請回覆：檔案連結、所有畫面名稱與節點 ID、這個檔有幾個 page。</pre><button type="button" data-copy="ex-walk-1">複製</button></div><div class="pbox"><b>做：給 AI Studio 的指令（先復述，再做可點版本）</b><pre id="ex-walk-2">請先不要寫程式。看附圖（5 個手機畫面和 1 張畫面流程圖），列出：
+①每個畫面的名稱
+②每個畫面上的按鈕和可以點的地方（寫出按鈕上的字）
+③畫面之間的跳接：點哪裡 → 去哪個畫面
+
+（等它復述完，你對照 Figma 說「對」之後，再貼下面這一段）
+
+照圖做出可以點的版本：5 個畫面都要做，流程圖上所有跳接都要能點（出發、點選第一站的地名、前往下一站、點銅鍍金、再玩一次），畫面上的文字一字不改（照圖上的字）。不要刪掉原本的規則與載入檢查。</pre><button type="button" data-copy="ex-walk-2">複製</button></div><div class="pbox"><b>改 1：讓核心玩法成立</b><pre id="ex-walk-3">請幫這個「通天冠去哪了」遊戲加上核心玩法，讓答題會影響結局：
+1. 每一題答對加 1 分，答錯扣 1 分（不低於 0）。
+2. 結果畫面依分數顯示：3 分以上為「飽一頓，輸一半」那一種結局，否則為另一種結局；兩種結局的文字照規格與既有文字使用，不要改寫。
+3. 按「再玩一次」要把分數歸零。
+4. 畫面上原本的文字一字不改（含全形標點與括號），只新增分數相關文字；不要刪掉原本的規則與載入檢查。</pre><button type="button" data-copy="ex-walk-3">複製</button></div><div class="pbox"><b>改 2：整理介面</b><pre id="ex-walk-4">請整理這個遊戲的介面，讓畫面更一致、好讀，但不改任何文字內容：
+1. 所有選項按鈕、「出發」「前往下一站」「再玩一次」按鈕用同一種樣式：同樣的圓角、字級與高度，主要按鈕用深紅底白字。
+2. 標題列與分數列的字級與間距統一，分數放在畫面上方同一排。
+3. 按鈕被按下的瞬間要有按下狀態（顏色變深或微縮）。
+4. 結局頁的「（工坊加的結局）」這幾個字拿掉，其他文字一字不改（含全形標點與括號）。
+5. 不要刪掉原本的規則、載入檢查與目前的計分功能。</pre><button type="button" data-copy="ex-walk-4">複製</button></div><div class="pbox"><b>改 3：自選一個功能</b><pre id="ex-walk-5">再加一個自選功能：在結局畫面的分數上方，加一行「你走過的站」，依序列出玩家這一局答對或選過的站名（例如「靈祐宮（小上帝廟）」「打銀街的當店」）。沒有走過任何站時顯示「這一局還沒有走過的站」。再玩一次時清空。畫面上原本的文字一字不改（含全形標點與括號），不要刪掉原本的規則、載入檢查、計分功能與整理過的按鈕樣式。</pre><button type="button" data-copy="ex-walk-5">複製</button></div><p><a class="exlink" data-slot="figma" href="https://www.figma.com/design/KoRgL481to23lGD8QXgaot" target="_blank" rel="noopener">打開範例 Figma</a>　<a class="exlink" data-slot="aistudio" href="https://aistudio.google.com/apps/c4373b4c-38f3-463c-8f87-3b78c541b67d" target="_blank" rel="noopener">打開範例 AI Studio</a></p></div></details>
 <details class="stage ex" data-ex="puzzle"><summary><span class="st2">解謎・冠不見了</span></summary><div class="sb"><p class="note"><b>老師實測：可點版本 5 個畫面的跳接都點得通，改 3 最終版的畫面文字和 Figma「現場」畫面逐字相同（9 句全中）；改 1、改 2 的文字對照沒有逐一另做；沒有錄互動影片。AI Studio 專案名稱目前還是 AI 自己取的，不用管。</b></p><div class="demo-video"><p class="vt">看 76 秒說明片：解謎範例從畫到改走一遍</p><video controls preload="metadata" playsinline src="video/w12/mg_w12_jiemi.mp4?v=202611250902"><track kind="captions" srclang="zh-Hant" label="中文字幕" src="video/w12/mg_w12_jiemi.vtt?v=202611250902" default></video></div><div class="exthumbs"><figure><img src="ex12/puzzle_1.jpg" alt="解謎範例：改 1：線索加分、三選項判對錯" loading="lazy"><figcaption>改 1：線索加分、三選項判對錯</figcaption></figure><figure><img src="ex12/puzzle_2.jpg" alt="解謎範例：改 2：整理介面" loading="lazy"><figcaption>改 2：整理介面</figcaption></figure><figure><img src="ex12/puzzle_3.jpg" alt="解謎範例：改 3：給我一點提示（扣 1 分）" loading="lazy"><figcaption>改 3：給我一點提示（扣 1 分）</figcaption></figure></div><div class="pbox"><b>畫：給 Claude 的指令</b><pre id="ex-puzzle-1">請用 Figma 連接器，新建一份 Figma 檔，檔名「W12-解謎-冠不見了」，在裡面畫 3 個手機直式遊戲畫面（每個 390×844），畫面名稱依序是「1 開始」「2 現場 小上帝廟前」「3 線索 湊在一起」。
 
 這是一個「解謎」類遊戲（到現場找東西、把兩樣東西湊在一起看線索），名字叫《冠不見了》。你只畫畫面，不要改文字，文字照下面一字不差放進去：
@@ -439,7 +474,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>try{if(window.firebase&&!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyBwPR0oE5VK0eBlqq8JY1B56UXy3R9cyng",authDomain:"gen-lang-client-0929530380.firebaseapp.com",databaseURL:"https://gen-lang-client-0929530380-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"gen-lang-client-0929530380"});}catch(e){console.warn("firebase init",e)}</script>
 <script src="js/gate_i18n.js?v=202611180950"></script>
-<script src="js/bind_gate.js?v=202611251204"></script>
+<script src="js/bind_gate.js?v=202611290630"></script>
 <script src="js/online_badge.js?v=202611181050"></script>
 <script>(function(){var h=document.getElementById("qrcanvas");if(!h)return;try{var q=qrcode(0,"M");q.addData("https://scatjay.github.io/wenhua-designjam-site/w12.html");q.make();h.innerHTML=q.createSvgTag({cellSize:4,margin:2});}catch(e){var b=h.closest(".qrbox");if(b)b.style.display="none";console.warn("QR 載入失敗",e)}})();</script>
 </body>

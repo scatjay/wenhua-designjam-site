@@ -73,7 +73,7 @@ details.adv .advb{padding:0 16px 14px}
 
 <p class="eyebrow">文化遊戲松實作 · W12 · AI Studio 1/3</p>
 <h1>用 AI Studio，把你的畫面變成能動的樣板</h1>
-<p class="upd">最後更新：<b>2026-11-29 06:30</b></p>
+<p class="upd">最後更新：<b>2026-11-30 19:55</b></p>
 <p class="lede">上週你在 Figma 排了一頁單頁企劃（挑一個樣板、一句話說你想讓玩的人有什麼感覺）。這一週三步：【畫】請 <b>Claude</b> 接上 Figma，把企劃畫成 <b>3–5 個前後銜接的畫面</b>；【做】匯出後交給 <b>Google AI Studio</b>，做成能點的小遊戲；【改】同一個專案<b>依序改三種：玩法、介面、自選功能</b>。</p>
 <p class="lede"><b>今天課堂做完，期限不是讓你拖。</b>做到哪一階都可以交。</p>
 <p class="lede"><b>AI Studio 能開的專案數有上限。</b>這一份做好的專案，之後 W14、W16 都要回來接著用：每週沿用同一個專案，在裡面請它改，不要每次都開新的。看到「maximum number of cloud projects」的錯誤，就回到左側「My apps」開舊的那個繼續做。</p>
@@ -255,7 +255,37 @@ details.adv .advb{padding:0 16px 14px}
 （下一則）
 
 讓遊戲從頭玩到尾：4 張都配對成功時，自動進入「全部完成」畫面，顯示「全部配對成功！總共嘗試 N 次」（N 是真的嘗試次數）；「再玩一次」和「重來」都要把所有卡片放回原位、已配對和嘗試次數歸零。畫面文字照圖不要改。請沿用現在這個專案接著改，不要另外開新的。</pre><button type="button" data-copy="ex-cards-3">複製</button></div><div class="pbox"><b>改 2：整理介面</b><pre id="ex-cards-4">整理介面，讓它跟我的 Figma 畫面一樣：標題列深紅 #7A1010、下方 4 像素金邊 #D4A017、標題字金黃 #F5C542 粗體 22；主要按鈕深紅 #B3261E 實心、圓角 28、高 56、字米色粗體 18；次要按鈕白底 2 像素 #B3261E 框、圓角 28；神明卡牌米白 #FFFDF7、2 像素金框、圓角 12；職掌框金色虛線框、圓角 14；狀態列淡黃 #FBE7B5 底、金框、圓角 12；所有按鈕按下去時顏色變深一點。畫面文字和功能都不要改。請沿用現在這個專案接著改，不要另外開新的。</pre><button type="button" data-copy="ex-cards-4">複製</button></div><div class="pbox"><b>改 3：自選一個功能</b><pre id="ex-cards-5">加一個功能：手機也要能用。除了拖曳，也能「先點卡片、再點職掌框」配對；被點選的卡片外框變色；放錯時顯示「放錯了，卡片彈回去」，放對時顯示「放對了！○○已鎖定」；每次重來卡片順序重新洗牌。畫面文字照圖不要改。請沿用現在這個專案接著改，不要另外開新的。</pre><button type="button" data-copy="ex-cards-5">複製</button></div><p><a class="exlink" data-slot="figma" href="https://www.figma.com/design/d3p3xxMCKiGPfPBQ2i6as3" target="_blank" rel="noopener">打開範例 Figma</a>　<a class="exlink" data-slot="aistudio" href="https://aistudio.google.com/apps/1dd09137-ede2-4be7-81d6-cb338b6f9282" target="_blank" rel="noopener">打開範例 AI Studio</a></p></div></details>
-<details class="stage ex" data-ex="rhythm"><summary><span class="st2">節奏・節奏</span></summary><div class="sb"><p class="note"><b>製作中，課前補上。</b></p></div></details>
+<details class="stage ex" data-ex="rhythm"><summary><span class="st2">節奏・陣頭打鼓</span></summary><div class="sb"><p class="note"><b>老師實測：16 個格子的選取、取消、清空、全中、下一小節、結果畫面再打一次，都點得通；AI Studio 生成的 App 多了畫面導覽按鈕 ①–⑤，這些不在 Figma 原圖上；沒有錄互動影片。</b></p><div class="exthumbs"><figure><img src="ex12/rhythm_1.jpg" alt="節奏範例：改 1：16 個格子可以點選、取消、清空" loading="lazy"><figcaption>改 1：16 個格子可以點選、取消、清空</figcaption></figure><figure><img src="ex12/rhythm_2.jpg" alt="節奏範例：改 2：比對結果" loading="lazy"><figcaption>改 2：比對結果</figcaption></figure><figure><img src="ex12/rhythm_3.jpg" alt="節奏範例：改 3：下一小節" loading="lazy"><figcaption>改 3：下一小節</figcaption></figure></div><div class="pbox"><b>畫：給 Claude 的指令</b><pre id="ex-rhythm-1">請用 Figma 連接器，新建一個 Figma 設計檔，檔名叫「文化-節奏-陣頭打鼓」，放在我的草稿（Drafts）。重要：整個檔案只用一個 page（就叫「陣頭打鼓」），所有畫面和流程圖都畫在這同一個 page，不要新增第二個 page。
+
+我要做一個手機小遊戲「陣頭打鼓」（回合制，不是即時）：兩列鼓（龜、蛇），每列 8 格代表一小節的 8 拍，我先點格子選要打的拍，再按「打這一小節」，畫面比對我選的和要打的拍（龜第 1、5 拍，蛇第 3、7 拍），顯示命中幾拍、多按幾次。
+
+請畫 5 個前後銜接的手機畫面，每個畫面寬 390、高 780，由左到右排成一排、間隔 60，每個畫面上方放畫面名稱（例如「① 開始」）：
+① 開始：標題列（陣頭打鼓）、一句玩法說明、主要按鈕「上場」。
+② 打拍主畫面：標題列、狀態列（第 1 小節、目前選了幾格）、提示「要打的拍：龜 第 1、5 拍　蛇 第 3、7 拍」、兩列各 8 格的拍譜格子（龜、蛇，格子上有 1～8 的拍號，全部未選）、主要按鈕「打這一小節」、次要按鈕「清空」。
+③ 選拍中：同主畫面，但龜的第 1、5 格和蛇的第 3、8 格被選成實心（選中狀態），狀態列顯示「已選 4 格」。
+④ 結果：標題列、結果畫面（「命中 3 拍、多按 1 次」，兩列格子用綠色標命中、紅色標多按、虛線框標漏掉的拍）、主要按鈕「再打一次」、次要按鈕「回到開始」。
+⑤ 全中：標題列、結果畫面（「全部命中！多按 0 次」與一句鼓手的鼓勵結語）、主要按鈕「再打一次」、次要按鈕「回到開始」。
+
+畫面要有這些常見介面元件：標題列、主要按鈕（實心）、次要按鈕（外框）、選項格子／卡片、狀態列／分數、結果畫面。配色用深紅與金色，文字一律繁體中文，字級不要小於 14。
+
+最後在五個畫面下方，用方框和箭頭畫一張「畫面流程圖」：每個方框是一個畫面名稱，箭頭旁標出「點哪裡」（例如 ①→②：點「上場」；②→③：點格子選拍；③→③：再點一次取消；②→②、③→②：點「清空」；③→④：點「打這一小節」（有多按或漏拍）；③→⑤：點「打這一小節」（全中）；④→②：點「再打一次」；⑤→②：點「再打一次」；④⑤→①：點「回到開始」）。流程圖也畫在同一個 page。
+
+畫完後告訴我檔案網址，並列出每個畫面的名稱與裡面的所有文字。
+
+
+另外，在畫面框外新增一個文字框，標題叫「Claude 協作日誌」。畫完後在日誌最下面追加一行：日期時間｜我請你做的事｜你改了什麼。
+
+（等 Claude 畫完，再貼下面這一段，補第 4、5 個畫面與流程圖）
+
+我剛才請你建的檔案，在畫面框外新增一個文字框，標題叫「Claude 協作日誌」（還是畫在同一個 page，不要新增 page）。補上第一行記錄：日期時間｜請你建檔並畫出 5 個畫面和流程圖｜你畫了哪些畫面。之後每次改完，都要在這個文字框最下面追加一行：日期時間｜我請你做的事｜你改了什麼。</pre><button type="button" data-copy="ex-rhythm-1">複製</button></div><div class="pbox"><b>做：給 AI Studio 的指令（先復述，再做可點版本）</b><pre id="ex-rhythm-2">我是設計系學生，附圖是我的手機小遊戲「陣頭打鼓」的 5 個畫面和一張畫面流程圖。請先不要寫任何程式，只用文字回答：
+1. 列出每個畫面的名稱，以及畫面上所有的按鈕和格子。
+2. 說明每個按鈕或格子按下去會跳到哪個畫面或變成什麼狀態（照流程圖）。
+3. 圖上有哪些字你看不清楚或不確定？
+這個專案請命名為「文化-節奏-陣頭打鼓」，後面我會在同一個專案接著請你修改，請不要另外開新的。
+
+（等它復述完，你對照 Figma 說「對」之後，再貼下面這一段）
+
+照剛剛附的圖，把「陣頭打鼓」做成可以點的手機網頁（純前端、寬度 390 並在電腦上置中、不要呼叫任何 AI、不要聲音）：5 個畫面全部做出來，畫面文字照圖一個字都不要改，按鈕依流程圖跳接（上場→打拍主畫面、打這一小節→結果畫面、再打一次→打拍主畫面、回到開始→開始）。這一步先照圖還原，格子的選取狀態先不用真的互動。請沿用現在這個專案接著改，不要另外開新的。畫面上的文字照圖一個字都不要改（全形括號、標點照原樣）。</pre><button type="button" data-copy="ex-rhythm-2">複製</button></div><div class="pbox"><b>改 1：讓核心玩法成立</b><pre id="ex-rhythm-3">加一個功能：格子可以點。點一格變成已選（實心深紅），再點一次取消；「已選 N 格」要跟著變；「清空」把所有已選取消。請沿用現在這個專案接著改，不要另外開新的。畫面上的文字照圖一個字都不要改（全形括號、標點照原樣）。</pre><button type="button" data-copy="ex-rhythm-3">複製</button></div><div class="pbox"><b>改 2：整理介面</b><pre id="ex-rhythm-4">加一個功能：按「打這一小節」時，拿我選的格子和要打的拍比對（龜第 1、5 拍，蛇第 3、7 拍）：選中又該打的算命中（綠），選了但不該打的算多按（紅），該打卻沒選的算漏掉的拍（紅色虛線框）；結果畫面顯示真正的「命中 N 拍、多按 M 次」，全中且多按 0 次時進入「全中」畫面。請沿用現在這個專案接著改，不要另外開新的。畫面上的文字照圖一個字都不要改（全形括號、標點照原樣）。</pre><button type="button" data-copy="ex-rhythm-4">複製</button></div><div class="pbox"><b>改 3：自選一個功能</b><pre id="ex-rhythm-5">加一個功能：「再打一次」回到打拍畫面並清空所有選取；另外加「下一小節」玩法：全中畫面多一顆主要按鈕「下一小節」，按了小節數加 1，要打的拍換成新的一組（第 2 小節：龜第 1、3、5、7 拍，蛇第 2、6 拍；第 3 小節：龜第 1、4 拍，蛇第 5、8 拍），提示文字和比對都跟著新的拍。請沿用現在這個專案接著改，不要另外開新的。畫面上的文字照圖一個字都不要改（全形括號、標點照原樣）。</pre><button type="button" data-copy="ex-rhythm-5">複製</button></div><p><a class="exlink" data-slot="figma" href="https://www.figma.com/design/9dAJqgMTst072tGO9dyZFo" target="_blank" rel="noopener">打開範例 Figma</a>　<a class="exlink" data-slot="aistudio" href="https://aistudio.google.com/apps/343f9f31-f1b5-4670-be00-a11537c00b63" target="_blank" rel="noopener">打開範例 AI Studio</a></p></div></details>
 <details class="stage ex" data-ex="sneak"><summary><span class="st2">潛行・夜巡不踩線</span></summary><div class="sb"><p class="note"><b>老師實測：照這份指令做完，改 2 的顏色是 AI 看圖估的近似色，方向和 Figma 一致（深藍底、紅按鈕、按下變深縮小），但不是一模一樣。老師實際送出的順序是改 1、改 3、改 2，三種都做了。</b></p><div class="exthumbs"><figure><img src="ex12/sneak_1.jpg" alt="潛行範例：可點版本" loading="lazy"><figcaption>可點版本</figcaption></figure><figure><img src="ex12/sneak_2.jpg" alt="潛行範例：改 1：加「走了 N 步」" loading="lazy"><figcaption>改 1：加「走了 N 步」</figcaption></figure><figure><img src="ex12/sneak_3.jpg" alt="潛行範例：改 2：整理介面" loading="lazy"><figcaption>改 2：整理介面</figcaption></figure></div><div class="pbox"><b>畫：給 Claude 的指令</b><pre id="ex-sneak-1">我是設計系學生，想為一個叫「夜巡不踩線」的臺南廟口夜間小遊戲先畫好手機畫面。請你用 Figma 連接器新建一個檔案，檔名叫「文化-潛行-夜巡不踩線」（請不要新增任何記憶）。
 
 玩法：5×5 的格子，我從左下角出發，要走到右上角的旗子；中間有一位守望者「守」，黃色格代表「走完這一步會被看見」；被看見會累積「被盯上」次數，被盯上越多、守望者看得越遠，被盯上 3 次就失敗。
@@ -474,7 +504,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>try{if(window.firebase&&!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyBwPR0oE5VK0eBlqq8JY1B56UXy3R9cyng",authDomain:"gen-lang-client-0929530380.firebaseapp.com",databaseURL:"https://gen-lang-client-0929530380-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"gen-lang-client-0929530380"});}catch(e){console.warn("firebase init",e)}</script>
 <script src="js/gate_i18n.js?v=202611180950"></script>
-<script src="js/bind_gate.js?v=202611290630"></script>
+<script src="js/bind_gate.js?v=202611301955"></script>
 <script src="js/online_badge.js?v=202611181050"></script>
 <script>(function(){var h=document.getElementById("qrcanvas");if(!h)return;try{var q=qrcode(0,"M");q.addData("https://scatjay.github.io/wenhua-designjam-site/w12.html");q.make();h.innerHTML=q.createSvgTag({cellSize:4,margin:2});}catch(e){var b=h.closest(".qrbox");if(b)b.style.display="none";console.warn("QR 載入失敗",e)}})();</script>
 </body>

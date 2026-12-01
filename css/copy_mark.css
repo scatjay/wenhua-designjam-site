@@ -11,3 +11,6 @@ div.pbox button[data-copy]{min-height:44px;min-width:112px;border-radius:9px;bor
 .exlink[data-slot].seen::after{animation:none}
 @keyframes lkb{0%,55%,100%{opacity:0}28%{opacity:.5}}
 @media(prefers-reduced-motion:reduce){.exlink[data-slot]::after{animation:none}}
+/* 印尼版複製鈕：第二語言小字不要變灰（對比）；章節小圓標與標題留間距 */
+div.pbox button[data-copy] span,div.pbox button[data-copy] *{color:inherit!important;opacity:1!important}
+h2 .num{display:inline-block;margin-right:10px;vertical-align:middle}

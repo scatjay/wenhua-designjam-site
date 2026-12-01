@@ -28,13 +28,13 @@
    "flow": "ex12/cards_flow.jpg",
    "interact": "ex12/cards_int.jpg",
    "states": "已配對幾張（0 到 4）、嘗試幾次、每個職掌框是空的、已鎖定還是放錯變紅",
-   "figma": ""
+   "figma": "https://www.figma.com/design/d3p3xxMCKiGPfPBQ2i6as3?node-id=24-250"
   },
   "rhythm": {
    "flow": "ex12/rhythm_flow.jpg",
    "interact": "ex12/rhythm_int.jpg",
    "states": "已選幾格（0 到 16）、每一格的選取與否、命中／多按／漏掉三種結果、第幾小節",
-   "figma": ""
+   "figma": "https://www.figma.com/design/9dAJqgMTst072tGO9dyZFo?node-id=9-296"
   },
   "sneak": {
    "flow": "ex12/sneak_flow.jpg",

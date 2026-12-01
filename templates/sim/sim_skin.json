@@ -20,7 +20,7 @@
   "resources": {
     "money": {
       "label": "金幣",
-      "icon": "🪙",
+      "icon": "💰",
       "start": 30,
       "max": 999,
       "note": "賺到的錢。糴米、修廟都要它。"

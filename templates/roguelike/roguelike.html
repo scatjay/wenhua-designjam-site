@@ -535,7 +535,7 @@ var DEFAULT_DATA = {"_說明": "擲筊問路的資料檔。versions.culture＝�
   var FLAT = '<svg viewBox="0 0 32 22" aria-hidden="true"><path d="M2 6 H30 A14 12 0 0 1 2 6 Z" fill="#c0392b" stroke="#7d1e14"/></svg>';
   var ROUND = '<svg viewBox="0 0 32 22" aria-hidden="true"><path d="M2 18 A14 12 0 0 1 30 18 Z" fill="#c0392b" stroke="#7d1e14"/></svg>';
   function jiao(res) {
-    if (S.mode === 'skin') return '<span class="jiao">' + (res === 'sheng' ? '🪙' : '⚫') + '</span>';
+    if (S.mode === 'skin') return '<span class="jiao">' + (res === 'sheng' ? '💰' : '⚫') + '</span>';
     var p = res === 'sheng' ? FLAT + ROUND : res === 'xiao' ? FLAT + FLAT : ROUND + ROUND;
     return '<span class="jiao" title="' + res + '">' + p + '</span>';
   }

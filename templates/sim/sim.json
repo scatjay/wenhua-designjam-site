@@ -21,7 +21,7 @@
   "resources": {
     "money": {
       "label": "香油錢",
-      "icon": "🪙",
+      "icon": "💰",
       "start": 24,
       "max": 999,
       "note": "信眾投的錢。糴米、修廟都要它。"

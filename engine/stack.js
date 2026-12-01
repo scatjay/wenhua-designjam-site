@@ -26,6 +26,10 @@
     + '.stkp .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.stkp .chips2 button{font:600 13px system-ui,"Noto Sans TC",sans-serif;border:2px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:6px 11px;cursor:pointer;margin:0;min-height:0}.stkp .chips2 button[aria-pressed=true]{background:var(--c);color:#fff}'
     + '.stkp .acts{display:flex;flex-wrap:wrap;gap:8px}.stkp .acts button,.stkp .acts a{font:700 14px system-ui,"Noto Sans TC",sans-serif;border-radius:10px;padding:9px 14px;border:0;background:#8c3b2a;color:#fff;text-decoration:none;cursor:pointer;margin:0}.stkp .acts a{background:#1f6f5b}.stkp .acts button:disabled{opacity:.45}'
     + '.stkp .note{font-size:12px;color:#8a8070;margin:8px 0 0}'
+    + '.stkp{border-radius:16px;padding:16px;border:2px solid var(--g,#c9822b)}.stkp .sd h4{color:var(--g)}'
+    + '.stkp .cmd{background:#fffdf7;border:2px solid var(--g);border-radius:12px;overflow:hidden;margin:0 0 10px;box-shadow:0 4px 0 color-mix(in srgb,var(--g) 35%,transparent)}.stkp .cmd .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--g);color:#fff;padding:7px 12px;font-weight:700;font-size:14px}.stkp .cmd .hd span{font-weight:400;font-size:12px;opacity:.9;color:#fff}.stkp .cmd pre{margin:0;padding:10px 12px;font:12.5px/1.6 ui-monospace,Consolas,"Noto Sans TC",monospace;white-space:pre-wrap;max-height:112px;overflow:auto;color:#3a342c;background:#fffdf7;border:0;border-radius:0}.stkp .cmd .ft{border-top:2px dashed color-mix(in srgb,var(--g) 45%,transparent);padding:9px 12px}.stkp .cmd .cp{width:100%;font:700 15px system-ui,"Noto Sans TC",sans-serif;border:0;border-radius:9px;padding:11px;background:var(--g);color:#fff;cursor:pointer;margin:0}'
+    + '.stkm{margin:18px 0;font-family:system-ui,"Noto Sans TC",sans-serif;color:#2b2a28}.stkm summary{cursor:pointer;font-weight:600;padding:8px 0}.stkm .mw{overflow-x:auto}.stkm table{border-collapse:separate;border-spacing:3px;font-size:12px;width:auto}.stkm th{text-align:left;font-weight:600;padding:0 4px 0 0;white-space:nowrap;background:none;border:0}.stkm td{padding:0;text-align:center;border:0;background:none}.stkm td.sep{padding-left:8px}.stkm .vt{vertical-align:bottom}.stkm .vt span{writing-mode:vertical-rl;font-size:11px;color:#6a6258;display:inline-block;white-space:nowrap;letter-spacing:1px}.stkm td button{width:19px;height:19px;min-height:0;min-width:0;padding:0;margin:0;border-radius:5px;border:1.5px solid #d5cab6;background:#fff;cursor:pointer;display:block}.stkm td button.c1{background:color-mix(in srgb,var(--c) 38%,#fff);border-color:var(--c)}.stkm td button.c2{background:var(--c);border-color:var(--c)}.stkm td button.ex{box-shadow:0 0 0 2px #e0a800}.stkm .cap{font-size:13px;margin:8px 0 4px}.stkm .cap a{font-weight:700}.stkm .lg{font-size:12px;color:#6a6258;margin:0}.stkm .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;border:1.5px solid #8a7a60}.stkm .lg .c1{background:#d8cbb3}.stkm .lg .c2{background:#8a7a60}.stkm .lg .ex{border-color:#e0a800;box-shadow:0 0 0 1px #e0a800}'
+    + 'body.eng .bcard{padding:0 0 12px;overflow:hidden;border-color:var(--g,#e3d3b4);box-shadow:0 4px 0 color-mix(in srgb,var(--g) 26%,transparent)}body.eng .bcard:before{content:"玩法指令卡";background:var(--g);color:#fff;font-size:12px;font-weight:700;padding:5px 12px;letter-spacing:.06em}body.eng .bcard>*{margin-left:12px;margin-right:12px}body.eng .bcard .mini{border:2px dashed var(--g);color:var(--g);background:#fff;font-weight:700}body.eng .bcard.on{background:color-mix(in srgb,var(--g) 12%,#fff)}body.eng .hot{border-color:var(--g);background:#fff}body.eng .hot h2,body.eng h1{color:var(--g)}body.eng .bar button,body.eng .box>button{background:var(--g)}body.eng a.card{border-left:7px solid var(--g)}body.eng a.card b{color:var(--g)}'
     + '@media(prefers-reduced-motion:reduce){.stkp *{animation:none!important}}';
   var K = { scene: '#2f6fb0', char: '#7a4fb0', rule: '#c26a1b', end: '#23835f', base: '#6a4a2a' };
   function W(c, h) { return '<div class="w" style="--c:' + c + '">' + h + '</div>'; }
@@ -64,10 +68,27 @@
     var a = ['請做一個可以在手機上玩的網頁小遊戲：' + g.name + '。', g.oneLine, g.winLose ? '輸贏：' + g.winLose : '', '規則：'].concat(g.rules.map(function (r, i) { return (i + 1) + '. ' + r; }), ['', '遊戲裡的內容請照下面這些，一個字都不要改：'], g.slots.map(function (s) { return '- ' + s[0] + '：' + s[1]; }), ['', '畫面分三頁：開始、玩、結果；結果頁有「再玩一次」。全部用繁體中文，不要加我沒寫的文化說明。']).filter(Boolean).join('\n');
     return L.length ? a + '\n\n再加上這幾塊玩法積木（一塊一塊加，每加完一塊先停下來告訴我改了什麼）：\n' + L.map(function (b, i) { return (i + 1) + '.【' + b.t + '】' + b.cmd + '（做完要看得到：' + b.see + '）'; }).join('\n') + '\n其他都不要動。' : a;
   }
+  var TH = { avg: ['#7a1f1f', '#fbf1e0', 'lines'], sim: ['#2f6b3c', '#f3f6e6', 'tile'], rhythm: ['#b81c63', '#fbeaf3', 'beat'], cards: ['#233a70', '#eef1fa', 'diam'], sneak: ['#37474f', '#eef1ef', 'grid'], walk: ['#1f6f94', '#e8f5fb', 'route'], puzzle: ['#9a3a2c', '#fbf0e4', 'dots'], social: ['#1f7a66', '#e8f6f1', 'wave'], towerdef: ['#7d3a22', '#f1eee8', 'grid'], roguelike: ['#5b39a3', '#f1ecfa', 'star'], tiles: ['#2a57b8', '#eaf0fc', 'blue'], runner: ['#b5350f', '#fff3c9', 'half'] };
+  function pat(k, c) {
+    var a = c + '1c', b = c + '26';
+    return { lines: 'repeating-linear-gradient(115deg,' + a + ' 0 2px,transparent 2px 12px)', tile: 'radial-gradient(circle at 50% 100%,transparent 9px,' + b + ' 9px 11px,transparent 11px) 0 0/24px 14px', beat: 'repeating-linear-gradient(90deg,' + a + ' 0 3px,transparent 3px 18px)', diam: 'repeating-linear-gradient(45deg,' + a + ' 0 1.5px,transparent 1.5px 13px),repeating-linear-gradient(-45deg,' + a + ' 0 1.5px,transparent 1.5px 13px)', grid: 'linear-gradient(' + a + ' 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,' + a + ' 1px,transparent 1px) 0 0/18px 18px', route: 'radial-gradient(circle,' + b + ' 2px,transparent 2.5px) 0 0/22px 16px', dots: 'radial-gradient(circle,' + b + ' 1.6px,transparent 2px) 0 0/14px 14px', wave: 'radial-gradient(circle at 50% 0,transparent 8px,' + b + ' 8px 10px,transparent 10px) 0 0/22px 14px', star: 'radial-gradient(' + b + ' 1.5px,transparent 2px) 0 0/26px 26px,radial-gradient(' + b + ' 1px,transparent 1.5px) 13px 9px/26px 26px', blue: 'linear-gradient(' + b + ' 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,' + b + ' 1px,transparent 1px) 0 0/24px 24px,linear-gradient(' + a + ' 1px,transparent 1px) 0 0/6px 6px', half: 'radial-gradient(circle,' + b + ' 3px,transparent 3.5px) 0 0/14px 14px' }[k];
+  }
+  function theme(el, id) { var t = TH[id]; if (!t) return; if (el.__th === id) return; el.__th = id; el.style.setProperty('--g', t[0]); el.style.background = pat(t[2], t[0]) + ',' + t[1]; el.style.backgroundColor = t[1]; }
+  /* 試過的矩陣：只存在這台裝置 */
+  function mx() { try { return JSON.parse(localStorage.getItem('w13mx') || '{}'); } catch (e) { return {}; } }
+  function mark(id, L, lv) { var m = mx(), ch = 0; m[id] = m[id] || {}; L.forEach(function (b) { if ((m[id][b.t] || 0) < lv) { m[id][b.t] = lv; ch = 1; } }); if (ch) { try { localStorage.setItem('w13mx', JSON.stringify(m)); } catch (e) {} drawM(); } }
+  function drawM() {
+    [].forEach.call(document.querySelectorAll('.stkm'), function (el) {
+      var m = mx(), ids = Object.keys(D.games), n = 0, tot = 0, open = el.querySelector('details') && el.querySelector('details').open, cap = el.__cap || '點一格看是哪一塊。';
+      var h = ids.map(function (id) { var g = D.games[id], A = all(id); return '<tr><th style="color:' + TH[id][0] + '">' + esc(g.name.split('・')[0]) + '</th>' + A.map(function (b, i) { var lv = (m[id] || {})[b.t] || 0, ex = g.ex && g.ex.indexOf(b.t) >= 0; tot++; if (lv) n++; return '<td' + (i === 3 ? ' class="sep"' : '') + '><button type="button" class="c' + lv + (ex ? ' ex' : '') + '" style="--c:' + TH[id][0] + '" data-g="' + id + '" data-i="' + i + '" aria-label="' + esc(g.name + '＋' + b.t) + (lv === 2 ? '，複製過指令' : lv ? '，疊過' : '，還沒試') + '"></button></td>'; }).join('') + '</tr>'; }).join('');
+      el.innerHTML = '<details' + (open ? ' open' : '') + '><summary>我試過的玩法　<b>' + n + '</b>／' + tot + '</summary><div class="mw"><table><thead><tr><td></td><td colspan="3">專用</td>' + D.general.map(function (b, i) { return '<td class="vt' + (i ? '' : ' sep') + '"><span>' + esc(b.t) + '</span></td>'; }).join('') + '</tr></thead><tbody>' + h + '</tbody></table></div><p class="cap">' + cap + '</p><p class="lg"><i class="c1"></i> 疊過　<i class="c2"></i> 複製過指令　<i class="ex"></i> 有 AI Studio 範例。只記在這台裝置。</p></details>';
+      if (!el.__on) { el.__on = 1; el.addEventListener('click', function (e) { var b = e.target.closest('button[data-g]'); if (!b) return; var id = b.dataset.g, x = all(id)[+b.dataset.i], g = D.games[id]; el.__cap = '<b>' + esc(g.name) + '　＋　' + esc(x.t) + '</b>：' + esc(x.see) + '　<a href="' + ROOT + '#' + id + '">去試這一塊</a>'; el.querySelector('.cap').innerHTML = el.__cap; }); }
+    });
+  }
   function all(id) { return D.games[id].blocks.concat(D.general); }
   function shell(id, inner) {
     var ex = D.games[id].ex;
-    return '<div class="ph"><video muted loop playsinline autoplay preload="none" poster="' + SITE + 'clips/' + id + '.jpg" src="' + SITE + 'clips/' + id + '.mp4"></video><div class="ovbox"></div></div><div class="sd"><h4>疊起來看看</h4>' + inner + '<div class="tower"></div><div class="acts"></div><p class="note">左邊是示意，讓你看每一塊會多出什麼；真正做出來的樣子以 AI Studio 為準。</p></div>';
+    return '<div class="ph"><video muted loop playsinline autoplay preload="none" poster="' + SITE + 'clips/' + id + '.jpg" src="' + SITE + 'clips/' + id + '.mp4"></video><div class="ovbox"></div></div><div class="sd"><h4>疊起來看看</h4>' + inner + '<div class="tower"></div>' + (IN_ENGINE ? '' : '<div class="cmd"><div class="hd">給 AI Studio 的指令卡<span class="nb"></span></div><pre></pre><div class="ft"><button type="button" class="cp">複製這一疊的指令</button></div></div>') + '<div class="acts"></div><p class="note">左邊是示意，讓你看每一塊會多出什麼；真正做出來的樣子以 AI Studio 為準。</p></div>';
   }
   function exLink(id) { var x = D.games[id].ex, p = D.games[id].exApp; return x ? '<button type="button" class="sw" style="background:#23835f">看 AI Studio 做出來的</button><a href="' + ROOT + 'ex/' + id + '/" target="_blank" rel="noopener">自己玩這個成品（＋' + x.map(esc).join('＋') + '）</a>' + (p ? '<a style="background:#4a5a78" href="https://ai.studio/apps/' + p + '" target="_blank" rel="noopener">看這份專案的程式（要登入 Google）</a>' : '') : ''; }
   function sw(el, id, btn) {
@@ -88,33 +109,48 @@
   function build(el, id) {
     var P = [], ex = D.games[id].ex, A = all(id);
     if (ex) P = A.filter(function (b) { return ex.indexOf(b.t) >= 0; }); else P = [A[0], A[3]];
-    el.className = 'stk stkp';
+    el.className = 'stk stkp'; theme(el, id);
     el.innerHTML = shell(id, '<p>點積木，疊到手機畫面上（最多 3 塊）。</p><div class="chips2">' + A.map(function (b, i) { return '<button type="button" data-i="' + i + '" style="--c:' + (K[b.v.k] || K.rule) + '">' + esc(b.t) + '</button>'; }).join('') + '</div>');
-    var acts = el.querySelector('.acts'); acts.innerHTML = '<button type="button" class="cp">複製這一疊的指令</button><a href="' + ROOT + (document.documentElement.lang === 'id' || /gd_/.test(location.pathname) ? '?lang=id' : '') + '#' + id + '">到引擎改內容</a>' + exLink(id);
-    function r() { [].forEach.call(el.querySelectorAll('.chips2 button'), function (x) { x.setAttribute('aria-pressed', P.indexOf(A[+x.dataset.i]) >= 0 ? 'true' : 'false'); }); paint(el, id, P); }
+    var acts = el.querySelector('.acts'); acts.innerHTML = '<a href="' + ROOT + (document.documentElement.lang === 'id' || /gd_/.test(location.pathname) ? '?lang=id' : '') + '#' + id + '">到引擎改內容</a>' + exLink(id);
+    function r() { [].forEach.call(el.querySelectorAll('.chips2 button'), function (x) { x.setAttribute('aria-pressed', P.indexOf(A[+x.dataset.i]) >= 0 ? 'true' : 'false'); }); paint(el, id, P); el.querySelector('.cmd pre').textContent = combo(D.games[id], P); el.querySelector('.nb').textContent = '疊了 ' + P.length + ' 塊'; }
     el.addEventListener('click', function (e) {
       var q = e.target.closest('.sw'); if (q) { sw(el, id, q); return; }
-      var b = e.target.closest('.chips2 button'); if (b) { if (el.__ex) sw(el, id, el.querySelector('.sw')); var x = A[+b.dataset.i], k = P.indexOf(x); if (k >= 0) P.splice(k, 1); else { if (P.length >= 3) P.shift(); P.push(x); } r(); return; }
-      var c = e.target.closest('.cp'); if (c) { var t = combo(D.games[id], P); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { c.textContent = '已複製，貼到 AI Studio'; }, function () { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); c.textContent = '已複製，貼到 AI Studio'; } catch (e) { c.textContent = '請到引擎複製'; } a.remove(); }); setTimeout(function () { c.textContent = '複製這一疊的指令'; }, 2200); }
+      var b = e.target.closest('.chips2 button'); if (b) { if (el.__ex) sw(el, id, el.querySelector('.sw')); var x = A[+b.dataset.i], k = P.indexOf(x); if (k >= 0) P.splice(k, 1); else { if (P.length >= 3) P.shift(); P.push(x); mark(id, [x], 1); } r(); return; }
+      var c = e.target.closest('.cp'); if (c) { mark(id, P, 2); var t = combo(D.games[id], P); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { c.textContent = '已複製，貼到 AI Studio'; }, function () { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); c.textContent = '已複製，貼到 AI Studio'; } catch (e) { c.textContent = '請到引擎複製'; } a.remove(); }); setTimeout(function () { c.textContent = '複製這一疊的指令'; }, 2200); }
     });
     r();
   }
   /* 引擎版：跟著勾選走 */
   var lastKey = '';
   function engine() {
+    var gid = (location.hash || '').replace('#', '').split('~')[0]; if (!document.body.classList.contains('eng')) document.body.classList.add('eng');
+    if (TH[gid]) theme(document.body, gid);
+    else {
+      if (document.body.__th) { document.body.__th = ''; document.body.style.background = ''; document.body.style.removeProperty('--g'); }
+      [].forEach.call(document.querySelectorAll('a.card[href^="#"]'), function (a) { theme(a, a.getAttribute('href').slice(1)); });
+      var w = document.querySelector('.wrap'); if (w && w.querySelector('.grid') && !w.querySelector('.stkm')) { var mm = document.createElement('div'); mm.className = 'stkm'; mm.setAttribute('data-i18n-off', '1'); w.appendChild(mm); drawM(); }
+    }
     var gr = document.querySelector('.bgrid'); if (!gr) return;
     var id = (location.hash || '').replace('#', '').split('~')[0]; if (!D.games[id]) return;
     var el = gr.parentNode.querySelector(':scope > .stkp');
     if (el && el.dataset.g !== id) { el.remove(); el = null; }
-    if (!el) { el = document.createElement('div'); el.className = 'stkp'; el.dataset.g = id; el.setAttribute('data-i18n-off', '1'); el.innerHTML = shell(id, '<p>在下面勾積木，馬上疊到手機畫面上。</p>'); gr.parentNode.insertBefore(el, gr); el.querySelector('.acts').innerHTML = exLink(id); (function (el, id) { el.addEventListener('click', function (e) { var q = e.target.closest('.sw'); if (q) { e.preventDefault(); sw(el, id, q); } }); })(el, id); lastKey = ''; }
+    if (!el) { el = document.createElement('div'); el.className = 'stkp'; el.dataset.g = id; theme(el, id); el.setAttribute('data-i18n-off', '1'); el.innerHTML = shell(id, '<p>在下面勾積木，馬上疊到手機畫面上。</p>'); gr.parentNode.insertBefore(el, gr); el.querySelector('.acts').innerHTML = exLink(id); (function (el, id) { el.addEventListener('click', function (e) { var q = e.target.closest('.sw'); if (q) { e.preventDefault(); sw(el, id, q); } }); })(el, id); lastKey = ''; }
     var A = all(id), L = [].map.call(document.querySelectorAll('.bcard.on'), function (c) { var t = c.querySelector('b').firstChild; var s = [].filter.call(c.querySelector('b').childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.nodeValue; }).join('').replace('✓', '').trim(); return A.filter(function (b) { return b.t === s; })[0]; }).filter(Boolean);
-    var key = id + L.map(function (b) { return b.t; }).join('|'); if (key === lastKey) return; lastKey = key; if (el.__ex) sw(el, id, el.querySelector('.sw')); paint(el, id, L);
+    var key = id + L.map(function (b) { return b.t; }).join('|'); if (key === lastKey) return; lastKey = key; if (L.length) mark(id, L, 1); if (el.__ex) sw(el, id, el.querySelector('.sw')); paint(el, id, L);
   }
   function boot() {
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     fetch(ROOT + 'stack_data.json?v=' + (ME.split('v=')[1] || '1')).then(function (r) { return r.json(); }).then(function (j) {
       D = j;
-      if (IN_ENGINE) { engine(); new MutationObserver(function () { engine(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); return; }
+      drawM();
+      if (IN_ENGINE) {
+        document.addEventListener('click', function (e) {
+          var b = e.target.closest('button'), id = (location.hash || '').replace('#', '').split('~')[0]; if (!b || !D.games[id]) return;
+          var A = all(id), tx = b.textContent, pick = function (q) { return A.filter(function (x) { return q.some(function (t) { return t.indexOf(x.t) >= 0; }); }); };
+          if (/複製組合指令/.test(tx)) mark(id, pick([].map.call(document.querySelectorAll('.bcard.on b'), function (q) { return q.textContent; })), 2);
+          else if (/只複製這一塊/.test(tx)) mark(id, pick([b.closest('.bcard').querySelector('b').textContent]), 2);
+        }, true);
+        engine(); new MutationObserver(function () { if (!engine.q) { engine.q = 1; setTimeout(function () { engine.q = 0; engine(); }, 60); } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); return; }
       var els = document.querySelectorAll('.stk');
       if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { mount(e.target); io.unobserve(e.target); } }); }, { rootMargin: '300px' }); [].forEach.call(els, function (e) { io.observe(e); }); }
       else [].forEach.call(els, mount);

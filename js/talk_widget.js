@@ -4,8 +4,8 @@
 (function () {
   var DB = 'https://gen-lang-client-0929530380-default-rtdb.asia-southeast1.firebasedatabase.app', NS = 'gen-lang-client-0929530380-default-rtdb';
   var OPEN = {
-    '47602': { W11: '你的遊戲裡最好玩的那一刻是什麼？', W13: 'Claude 列了幾點問題，你只改哪一點？' },
-    '46582': { W11: '你的遊戲裡最好玩的那一刻是什麼？', W13: 'Claude 列了幾點問題，你只改哪一點？' }
+    '47602': { W11: '你的遊戲裡最好玩的那一刻是什麼？', W13: '你改了哪幾格？為什麼這樣改？' },
+    '46582': { W11: '你的遊戲裡最好玩的那一刻是什麼？', W13: '你改了哪幾格？為什麼這樣改？' }
   };
   var HINTS = window.CT_HINTS || {};
   var DAY_CAP = 100, MIN_ROUNDS = 3, MAX_ROUNDS = 8, TIMEOUT = 90000;
@@ -56,7 +56,7 @@
     var st = { rounds: 0, done: false, summary: '', confirmed: false, msgs: [] };
     try { var sv = JSON.parse(localStorage.getItem(LK) || 'null'); if (sv && sv.msgs) st = sv; } catch (e) { /* 讀不到就從頭 */ }
     var open = openOf(env, unit); if (open) open = T(open);
-    var TPL = ['我想放進遊戲的台南東西是＿＿（像廟、節慶、小吃、老街）', '我想讓它在遊戲裡變成＿＿', '我現在卡在＿＿'];
+    var TPL = unit === 'W13' ? ['我選了＿＿，因為＿＿', '我把＿＿改成＿＿', '套用後玩起來，＿＿跟我想的不一樣'] : ['我想放進遊戲的台南東西是＿＿（像廟、節慶、小吃、老街）', '我想讓它在遊戲裡變成＿＿', '我現在卡在＿＿'];
     el.innerHTML = '<div class="tk"><div class="log" id="tk-log" aria-live="polite"></div>'
       + '<p class="note" id="tk-warn" style="margin:4px 0">' + T('AI 不一定是對的') + '</p>'
       + '<div class="hints" id="tk-hints"></div>'
@@ -132,7 +132,7 @@
       function sec(title) { var b = document.createElement('b'); b.textContent = title; b.style.cssText = 'display:block;margin-top:8px'; card.appendChild(b); }
       function line(l, v) { if (!v) return; var d = document.createElement('div'); d.style.cssText = 'font-size:15px;line-height:1.55;margin:2px 0'; d.textContent = l + '：' + v; card.appendChild(d); }
       var LBS = { W12: ['你交給 AI 的是哪張畫面、哪個樣板', 'AI 做出來哪裡和你的畫面不像', '你下了什麼指令去修', '你加了哪個互動、拿掉哪個', '規則有沒有被偷改、你怎麼檢查', '下一步要修哪一處'],
-        W13: ['補了哪幾種畫面', '每種畫面玩家看到什麼', 'Claude 列了哪些毛病', '你只改哪一點、為什麼', '沒採用的建議與理由', '改動句（一句話）'] };
+        W13: ['你選了哪一款、為什麼', '你改了哪幾格', '套用後玩出來，哪裡和你想的不一樣', '你想再加一個什麼（延伸）', '沒改成的格子或卡住的地方', '改動句（一句話）'] };
       // W12 起：涵蓋格 ●◐○ N／6＋共聊幾輪＋沒涵蓋的格一句提示（不阻擋確認）
       if (unit !== 'W11') {
         var KEYS = ['base', 'moment', 'loop', 'tainan', 'winlose', 'screens'];
@@ -175,6 +175,7 @@
       $('tk-s').textContent = st.summary;
       $('tk-ok').onclick = function () { confirmIt(st.summary); };
       $('tk-ed').onclick = function () { inp.value = st.summary; inp.focus(); msg.textContent = T('改好後按「送出」，結果卡就會用你改的版本。'); st.editing = true; };
+      if (unit === 'W13') setTimeout(function () { try { $('tk-ok').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* 捲不動也沒關係 */ } }, 80);
     }
     function showRequest() {
       var box = $('tk-req'); if (!box) { box = document.createElement('div'); box.id = 'tk-req'; box.className = 'row'; msg.parentNode.insertBefore(box, msg); }

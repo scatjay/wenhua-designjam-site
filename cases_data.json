@@ -4,25 +4,25 @@
    "flow": "ex12/avg_flow.jpg",
    "interact": "ex12/avg_int.jpg",
    "states": "面子與人情兩個數字、第一幕選了什麼、走到哪一種結局",
-   "figma": ""
+   "figma": "https://www.figma.com/design/bydKgKtsNnSAyvsPpE9NRD?node-id=22-120"
   },
   "walk": {
    "flow": "ex12/walk_flow.jpg",
    "interact": "ex12/walk_int.jpg",
    "states": "目前在第幾站、累積分數、每一題答對或答錯、站點進度打勾",
-   "figma": ""
+   "figma": "https://www.figma.com/design/KoRgL481to23lGD8QXgaot?node-id=20-142"
   },
   "puzzle": {
    "flow": "ex12/puzzle_flow.jpg",
    "interact": "ex12/puzzle_int.jpg",
    "states": "目前在哪個分頁（現場、線索、圖鑑、謎題）、找到幾條線索、提示用掉幾次",
-   "figma": ""
+   "figma": "https://www.figma.com/design/29gSkEcObYiFlRFLDijdoj?node-id=32-208"
   },
   "sim": {
    "flow": "ex12/sim_flow.jpg",
    "interact": "ex12/sim_int.jpg",
    "states": "第幾個時辰（共 5）、錢、人情、食材存量、每位客人能不能接待",
-   "figma": ""
+   "figma": "https://www.figma.com/design/wJPyrghVyEtbTJC3HowMts?node-id=16-165"
   },
   "cards": {
    "flow": "ex12/cards_flow.jpg",
@@ -40,37 +40,37 @@
    "flow": "ex12/sneak_flow.jpg",
    "interact": "ex12/sneak_int.jpg",
    "states": "你在哪一格、守衛視線的黃色格、被盯上幾次（0 到 3）、過關或失敗",
-   "figma": ""
+   "figma": "https://www.figma.com/design/f8VSv5x48xUyLcbCUFAlTO?node-id=19-331"
   },
   "social": {
    "flow": "ex12/social_flow.jpg",
    "interact": "ex12/social_int.jpg",
    "states": "每張事件卡選了或沒選、答應丟的面子、拒絕丟的面子、放人或不放人",
-   "figma": ""
+   "figma": "https://www.figma.com/design/zcxdt5P8BNwErhXzT54k2c?node-id=12-171"
   },
   "towerdef": {
    "flow": "ex12/towerdef_flow.jpg",
    "interact": "ex12/towerdef_int.jpg",
    "states": "第幾夜（共 3）、供品剩幾份、街角等著幾位好兄弟、結果句",
-   "figma": ""
+   "figma": "https://www.figma.com/design/NvupDeagjI2By9VsVECeqh?node-id=8-246"
   },
   "roguelike": {
    "flow": "ex12/roguelike_flow.jpg",
    "interact": "ex12/roguelike_int.jpg",
    "states": "路口幾／3、護身符剩幾個、聖筊／陰筊／笑筊的結果",
-   "figma": ""
+   "figma": "https://www.figma.com/design/qriIlEmcgj3lwfsNcwGgja?node-id=14-413"
   },
   "tiles": {
    "flow": "ex12/tiles_flow.jpg",
    "interact": "ex12/tiles_int.jpg",
    "states": "第幾手（共 8）、分數、每一格有沒有板塊、放不下的原因",
-   "figma": ""
+   "figma": "https://www.figma.com/design/zL1LC7nmqjecNsHGXfVfAF?node-id=11-250"
   },
   "runner": {
    "flow": "ex12/runner_flow.jpg",
    "interact": "ex12/runner_int.jpg",
    "states": "體力、香案幾／3、第幾段、有沒有撞到路障",
-   "figma": ""
+   "figma": "https://www.figma.com/design/6Nl5BZuhvKXYEVaKwmQuQl?node-id=26-249"
   }
  },
  "parts": []

@@ -6,8 +6,8 @@
 (function () {
   var PAGE = (location.pathname.split('/').pop() || 'index').replace('.html', '');
   var SUM = { survey: '約 3–4 分鐘，只有今天這一次', intro: '十二種樣板，可以試玩，也有 Figma 稿', play2: '玩兩版，想四件事', talk: '和 AI 助教聊你的提案（佔 50%）', three: '存版本時填三格，聊完會自動預填',
-    check: '交之前對照三點', stuck: '常見的卡住與解法', phone: '手機注意事項', overview: '要交什麼、期限、下週接什麼', next: '做完之後接哪一份', pick: '選一款，複製就能玩（W12 還沒做完也從這裡開始）' };
-  var OPEN_DEFAULT = { survey: true, pick: true };
+    check: '交之前對照三點', stuck: '常見的卡住與解法', phone: '手機注意事項', overview: '要交什麼、期限、下週接什麼', next: '做完之後接哪一份', pick: '選一款，複製就能玩（W12 還沒做完也從這裡開始）', done: '交什麼、和助教聊、交之前對照三點' };
+  var OPEN_DEFAULT = { survey: true, pick: true, done: true };
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 存不下也沒關係 */ } }
   function css() {

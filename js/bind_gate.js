@@ -759,6 +759,7 @@
 
   /* 點擊區 ≥44px（手機 390、iPad 820；2026-12-01 稽核）：所有學習單共用，放在這支是因為每頁都載入它 */
   (function () {
+    if (/sf3k/.test(location.pathname)) return; /* 遊戲頁牌桌版面另案處理，不套全域點擊區放大 */
     var css = [
       'button,summary,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px!important;box-sizing:border-box}',
       '.unitnav2 a,.jumprow a,.tabs a,.dj-hublist a,.topnav a,a.tpl,.vjump button,.coltools button{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px!important;min-width:44px!important;box-sizing:border-box}',

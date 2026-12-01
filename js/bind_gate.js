@@ -505,7 +505,7 @@
     /* 2026-09-29 楊老師：選單長了，週次改倒序（最新的排最上面，緊接在設備調查下面），
        不用往下捲才找得到本週。加新的一週＝插在這一段最前面，其他不用動。 */
     /* 2026-11-24 W12：遊戲設計學（信封編號 101–130）的頁面是 gd_ 開頭的中文＋印尼文版，gdHref 給他們；沒給 gdHref 的單元兩班共用同一頁。 */
-    { key: 'w12',  href: 'w12.html',   gdHref: 'gd_w12.html', wk: 12, name: '第 12 週（W12）', desc: 'AI Studio 1/3：把畫面變成能動的樣板',
+    { key: 'w12',  href: 'w12.html',   gdHref: 'gd_w12.html', wk: 12, name: '第 12 週（W12）', desc: 'W12 動起來：把你的畫面變成能動的樣板',
       long: '把 W11 在 Figma 排好的畫面（PNG）和你挑的樣板一起交給 AI Studio，做成一個能點、能玩的頁面，再自己檢查 AI 有沒有偷偷改掉規則。' },
     { key: 'w11',  href: 'w11.html',   gdHref: 'gd_w11.html', wk: 11, name: '第 11–16 週（W11–W16）', desc: '從樣板到你的小遊戲' },
     { key: 'w4',   href: 'w4.html',    wk: 4, name: '第4–7週', desc: '從企劃、原型到 NotebookLM 成果包',

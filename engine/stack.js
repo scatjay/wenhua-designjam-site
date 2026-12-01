@@ -88,7 +88,7 @@
   function all(id) { return D.games[id].blocks.concat(D.general); }
   function shell(id, inner) {
     var ex = D.games[id].ex;
-    return '<div class="ph"><video muted loop playsinline autoplay preload="none" poster="' + SITE + 'clips/' + id + '.jpg" src="' + SITE + 'clips/' + id + '.mp4"></video><div class="ovbox"></div></div><div class="sd"><h4>疊起來看看</h4>' + inner + '<div class="tower"></div>' + (IN_ENGINE ? '' : '<div class="cmd"><div class="hd">給 AI Studio 的指令卡<span class="nb"></span></div><pre></pre><div class="ft"><button type="button" class="cp">複製這一疊的指令</button></div></div>') + '<div class="acts"></div><p class="note">左邊是示意，讓你看每一塊會多出什麼；真正做出來的樣子以 AI Studio 為準。</p></div>';
+    return '<div class="ph"><video muted loop playsinline autoplay preload="none" poster="' + SITE + 'clips/' + id + '.jpg" src="' + SITE + 'clips/' + id + '.mp4"></video><div class="ovbox"></div></div><div class="sd"><h4>疊起來看看</h4>' + inner + '<div class="tower"></div>' + (IN_ENGINE ? '' : '<div class="cmd"><div class="hd">給 AI Studio 的指令卡<span class="nb"></span></div><pre></pre><div class="ft"><button type="button" class="cp">複製這一疊的指令</button></div></div>') + '<div class="acts"></div><p class="note">左邊是示意，讓你看每一塊會多出什麼；真正做出來的樣子以 AI Studio 為準。' + (ex ? '成品裡的圖是 AI 生的示意，不是真實的廟或神像。' : '') + '</p></div>';
   }
   function exLink(id) { var x = D.games[id].ex, p = D.games[id].exApp; return x ? '<button type="button" class="sw" style="background:#23835f">看 AI Studio 做出來的</button><a href="' + ROOT + 'ex/' + id + '/" target="_blank" rel="noopener">自己玩這個成品（＋' + x.map(esc).join('＋') + '）</a>' + (p ? '<a style="background:#4a5a78" href="https://ai.studio/apps/' + p + '" target="_blank" rel="noopener">看這份專案的程式（要登入 Google）</a>' : '') : ''; }
   function sw(el, id, btn) {

@@ -31,6 +31,7 @@ nav.tabs a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);o
 table.jt{border-collapse:collapse;width:100%;min-width:440px;background:var(--surface);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
 .jt td{border-bottom:1px solid var(--hair);padding:9px 12px;vertical-align:top;font-size:15px}
 .jt td:first-child{width:7.5em;font-weight:700;color:var(--accent);white-space:nowrap}
+@media(max-width:560px){table.jt{min-width:0}.jt,.jt tbody,.jt tr,.jt td{display:block;width:auto}.jt td:first-child{width:auto;white-space:normal;border-bottom:0;padding-bottom:0}.jt td+td{padding-top:2px;overflow-wrap:anywhere}}
 .six{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
 .six>div{background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:12px 14px;min-width:0}
 .six b{display:block;font-size:15.5px}

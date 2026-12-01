@@ -31,6 +31,7 @@ nav.tabs a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);o
 table.jt{border-collapse:collapse;width:100%;min-width:440px;background:var(--surface);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
 .jt td{border-bottom:1px solid var(--hair);padding:9px 12px;vertical-align:top;font-size:15px}
 .jt td:first-child{width:7.5em;font-weight:700;color:var(--accent);white-space:nowrap}
+@media(max-width:560px){table.jt{min-width:0}.jt,.jt tbody,.jt tr,.jt td{display:block;width:auto}.jt td:first-child{width:auto;white-space:normal;border-bottom:0;padding-bottom:0}.jt td+td{padding-top:2px;overflow-wrap:anywhere}}
 .six{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
 .six>div{background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:12px 14px;min-width:0}
 .six b{display:block;font-size:15.5px}
@@ -73,7 +74,7 @@ details.adv .advb{padding:0 16px 14px}
 
 <p class="eyebrow">文化遊戲松實作 · W14 · AI Studio 2/3</p>
 <h1>把你的畫面接起來：有開始、有玩、有結果，玩完還想再玩</h1>
-<p class="upd">最後更新：<b>2026-12-01 15:20</b></p>
+<p class="upd">最後更新：<b>2026-12-01 15:30</b></p>
 <p class="lede">W12 你把一張 PNG 變成能玩的頁面，W13 你在 Figma 補畫了其他畫面。這一週把它們接成<b>完整的一輪</b>：打開看到<b>開始</b>，做事的時候是<b>玩</b>，做完看到<b>結果</b>，還能再玩一次。今天是在<b>同一個 AI Studio 專案</b>裡一直往下做，不要把程式帶出去再帶回來。</p>
 <p class="lede"><b>今天課堂做完，期限不是讓你拖。</b>做到哪一階都可以交。</p>
 <p class="lede"><b>AI Studio 能開的專案數有上限。</b>這一週沿用 W12 的專案，在裡面請它改，不要另開新的。看到「maximum number of cloud projects」的錯誤，就回到左側「My apps」開舊的那個繼續做。</p>
@@ -90,7 +91,7 @@ details.adv .advb{padding:0 16px 14px}
 <details class="stage"><summary><span class="sn">6</span><span class="st2">改成老師打得開，交件</span><span class="sm">約 10 分鐘</span></summary><div class="sb"><p><b>作品連結：</b>按右上角 Share（分享），「General access」改成「Public: Anyone with the link can view（知道連結的人可以檢視）」，按「Copy link」。想確認老師打得開：用無痕視窗貼上連結，<b>會先要你登入 Google，登入後看得到作品就算成功</b>。<br><b>做完的樣子：</b>你有一條老師打得開的作品連結，並拿到助教結果卡。想留下改了什麼，可以在自己的筆記寫「v1 → v2：加了什麼、為什麼」（選填，不用交）。</p></div></details>
 </section>
 <section id="check" data-kind="do"><h2><span class="num">檢核</span>交之前，自己對照四點</h2><ul class="checks"><li><b class="n">1</b><span><b>同一個 AI Studio 專案裡，</b>有開始、玩、結果（W13 只畫一種的同學，做那一種就算）。</span></li><li><b class="n">2</b><span><b>能從開始玩到結果，</b>也能再玩一輪。</span></li><li><b class="n">3</b><span><b>載入你 W13 的 JSON 後，</b>規則是不是你改的那一版，你說得出來（有差異寫下哪裡不一樣）。</span></li><li><b class="n">4</b><span><b>請 1 位同學玩過你的作品，</b>他卡在哪、笑了沒，你已經講給助教聽。</span></li></ul><p>怎麼交：到 flipclass 這份作業，貼上作品連結，再上傳「助教結果卡」截圖（只截有完成碼的那一小塊）。連結打不開，視同未繳交。</p></section>
-<section id="stuck" data-kind="learn"><h2><span class="num">卡住了</span>常見的卡住與解法</h2><div class="pbox"><b>救援指令：畫面跑掉時，貼到同一個 AI Studio 專案</b><pre id="rescue14">畫面跑掉了，請修好。請對照我一開始附的設計圖【你附的圖檔名】，把字級、間距、顏色、區塊順序修回跟圖一樣。目前已經做好的功能（【把你加過的玩法與互動一個一個列出來】）都要保留，畫面上的文字一個字都不能改。</pre><button type="button" data-copy="rescue14">複製</button></div><div class="pbox"><b>改壞了，回上一版之後貼這段</b><pre id="fix14">現有玩法畫面不動。請只修這一件事：【壞掉的是什麼、原本應該怎樣】。其他文字、顏色、規則、畫面跳接都不要改。</pre><button type="button" data-copy="fix14">複製</button></div><dl class="stuck"><dt>出現「maximum number of cloud projects」（雲端專案數達上限）</dt><dd>AI Studio 能開的專案數有上限。回到左側「My apps」，開舊的那個專案繼續做，不要再按「New app」；之後每一週也都沿用同一個專案。</dd><dt>加了畫面後，原本的玩法壞了</dt><dd>按那次回覆下方的「Restore」回到上一版；再下指令時，把「現有玩法畫面不動」放在第一句。</dd><dt>找不到專案</dt><dd>左側「My apps」（不在首頁）。</dd><dt>生成很久像卡住</dt><dd>不要重整、不要再送；先去做別的步驟。</dd><dt>一次貼了好幾張 PNG，畫面亂掉</dt><dd>一次只貼一張。亂了就 Restore 回去重做。</dd><dt>載入 JSON 出現紅字</dt><dd>回到 W13 的 JSON 檢查，紅字會寫出哪裡有問題；這週先自己改，下週 W15 才會再請 Claude 幫忙。</dd><dt>免費額度用完</dt><dd>隔天再做；兩人共用一台也可以。這一週只要求做出第二個版本。</dd><dt>手機送出卡住</dt><dd>用電腦。</dd><dt>同學玩的時候你忍不住想教</dt><dd>規則：只看、不教、不說話，直到他玩完。</dd><dt>講給助教聽的時候提到真實姓名</dt><dd>改成暱稱或代號。</dd></dl></section>
+<section id="stuck" data-kind="learn"><h2><span class="num">卡住了</span>常見的卡住與解法</h2><div class="pbox"><b>救援指令：畫面跑掉時，貼到同一個 AI Studio 專案</b><pre id="rescue14">畫面跑掉了，請修好。請對照我一開始附的設計圖【你附的圖檔名】，把字級、間距、顏色、區塊順序修回跟圖一樣。目前已經做好的功能（【把你加過的玩法與互動一個一個列出來】）都要保留，畫面上的文字一個字都不能改。</pre><button type="button" data-copy="rescue14">複製</button></div><div class="pbox"><b>改壞了，回上一版之後貼這段</b><pre id="fix14">現有玩法畫面不動。請只修這一件事：【壞掉的是什麼、原本應該怎樣】。其他文字、顏色、規則、畫面跳接都不要改。</pre><button type="button" data-copy="fix14">複製</button></div><dl class="stuck"><dt>AI Studio 出現 Permission denied</dt><dd>先重新整理，再送一次；還是一樣就把錯誤畫面截圖跟老師說。助教可以先聊、Figma 先交，AI Studio 這一步之後補，不會因此扣分。</dd><dt>出現「maximum number of cloud projects」（雲端專案數達上限）</dt><dd>AI Studio 能開的專案數有上限。回到左側「My apps」，開舊的那個專案繼續做，不要再按「New app」；之後每一週也都沿用同一個專案。</dd><dt>加了畫面後，原本的玩法壞了</dt><dd>按那次回覆下方的「Restore」回到上一版；再下指令時，把「現有玩法畫面不動」放在第一句。</dd><dt>找不到專案</dt><dd>左側「My apps」（不在首頁）。</dd><dt>生成很久像卡住</dt><dd>不要重整、不要再送；先去做別的步驟。</dd><dt>一次貼了好幾張 PNG，畫面亂掉</dt><dd>一次只貼一張。亂了就 Restore 回去重做。</dd><dt>載入 JSON 出現紅字</dt><dd>回到 W13 的 JSON 檢查，紅字會寫出哪裡有問題；這週先自己改，下週 W15 才會再請 Claude 幫忙。</dd><dt>免費額度用完</dt><dd>隔天再做；兩人共用一台也可以。這一週只要求做出第二個版本。</dd><dt>手機送出卡住</dt><dd>用電腦。</dd><dt>同學玩的時候你忍不住想教</dt><dd>規則：只看、不教、不說話，直到他玩完。</dd><dt>講給助教聽的時候提到真實姓名</dt><dd>改成暱稱或代號。</dd></dl></section>
 </div>
 <script>
 (function(){var $=function(i){return document.getElementById(i)};

@@ -1,8 +1,8 @@
 /* 可複製的指令卡＋樣板／範例按鈕（2026-12-01，與 UX 學習單同一套） */
-.pbox{border:2px solid var(--accent);border-left-width:8px;border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));padding:10px 14px 12px}
-.pbox>b::before{content:"📋 "}
-.pbox>b{color:var(--accent)}
-.pbox button[data-copy]{min-height:44px;min-width:112px;border-radius:9px;border:0;background:var(--accent);color:var(--surface);font-weight:800;font-size:15px}
+div.pbox{border:2px solid var(--accent);border-left-width:8px;border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));padding:10px 14px 12px}
+div.pbox>b::before{content:"📋 "}
+div.pbox>b{color:var(--accent)}
+div.pbox button[data-copy]{min-height:44px;min-width:112px;border-radius:9px;border:0;background:var(--accent);color:var(--surface);font-weight:800;font-size:15px}
 .exlink[data-slot]{display:inline-block;position:relative;min-height:44px;box-sizing:border-box;padding:9px 18px;margin:4px 8px 4px 0;border-radius:999px;background:var(--lk);border:2px solid var(--lk);color:#fff;font-weight:800;text-decoration:none}
 .exlink[data-slot=figma]{--lk:#6d3bd1}.exlink[data-slot=aistudio]{--lk:#a84a06}
 .exlink[data-slot=figma]::before{content:"🎨 "}.exlink[data-slot=aistudio]::before{content:"⚡ "}

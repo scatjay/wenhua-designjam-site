@@ -757,6 +757,19 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
+  /* 點擊區 ≥44px（手機 390、iPad 820；2026-12-01 稽核）：所有學習單共用，放在這支是因為每頁都載入它 */
+  (function () {
+    var css = [
+      'button,summary,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px!important;box-sizing:border-box}',
+      '.unitnav2 a,.jumprow a,.tabs a,.dj-hublist a,.topnav a,a.tpl,.vjump button,.coltools button{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px!important;min-width:44px!important;box-sizing:border-box}',
+      'footer a,.hint a,p.sub a{display:inline-block;min-height:44px;line-height:44px;padding:0 6px;box-sizing:border-box}',
+      'label.chk,label.rad,label.dlab{min-height:44px;box-sizing:border-box}',
+      'label.chk,label.rad{display:flex;align-items:center;gap:8px}'
+    ].join(' ');
+    var st = document.createElement('style'); st.id = 'dj-tap-css'; st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+  })();
+
   window.DJBind = { open: openGate, env: function () { var v = ls(LS_ENV); return v == null || v === '' ? null : parseInt(v, 10); },
                     email: function () { return ls(LS_MAIL); } };
 })();

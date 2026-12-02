@@ -30,7 +30,7 @@
     ['map30', '🧭', '玩法地圖師', '試過的玩法格達 30 格', function (s) { return s.cells >= 30; }],
     ['cmd', '📋', '帶去 AI Studio', '複製過一疊的指令', function (s) { return s.nCopy >= 1; }],
     ['cmd3', '🚀', '三次實驗', '複製過 3 種不同組合的指令', function (s) { return s.nCopy >= 3; }],
-    ['edit', '🔧', '改成我的（選做）', '在編輯器改過任何一格', function (s) { return s.maxEdit >= 1; }],
+    ['edit', '🔧', '改成我的（選做）', '在玩法卡表格改過遊戲裡的任何一格字', function (s) { return s.maxEdit >= 1; }],
     ['talk', '💬', '聊滿三輪', '和助教聊了 3 輪', function (s) { return s.talk >= 3; }],
     ['card', '🏅', '拿到結果卡', '助教整理成一句、你按了「對，就這樣」', function (s) { return s.card; }]
   ];

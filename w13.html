@@ -103,7 +103,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
 <script src="js/widget_id.js?v=202612020100"></script>
 <script src="templates/tutor/ta_dock.js?v=202611181935"></script>
 <script src="js/talk_hints.js?v=202611181330"></script>
-<script src="js/talk_widget.js?v=202612020100"></script>
+<script src="js/talk_widget.js?v=202612021110"></script>
 <style>.demo-video{margin:10px 0}.demo-video .vt{font-weight:600;font-size:14px;margin:8px 0 4px}.demo-video video{display:block;width:100%;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--hair);background:#000}</style>
 <script>(function(){var sel=document.getElementById('gsel');if(!sel)return;function show(v){document.querySelectorAll('#gcards .gcard').forEach(function(c){c.hidden=(c.id!=='gc-'+v)});try{localStorage.setItem('w13_pick',v)}catch(e){}}sel.addEventListener('change',function(){show(sel.value)});document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gcopy]');if(!b)return;var el=document.getElementById(b.getAttribute('data-gcopy'));if(!el)return;var t=el.textContent;function ok(){var o=b.getAttribute('data-o')||b.textContent;b.setAttribute('data-o',o);b.textContent='✓ 已複製';setTimeout(function(){b.textContent=o},1400)}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(x){}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});try{var v=localStorage.getItem('w13_pick');if(v&&document.getElementById('gc-'+v)){sel.value=v;show(v)}}catch(e){}})();</script>
 <script src="js/collapse.js?v=202612012240"></script>

@@ -56,7 +56,7 @@
     var st = { rounds: 0, done: false, summary: '', confirmed: false, msgs: [] };
     try { var sv = JSON.parse(localStorage.getItem(LK) || 'null'); if (sv && sv.msgs) st = sv; } catch (e) { /* 讀不到就從頭 */ }
     var open = openOf(env, unit); if (open) open = T(open);
-    var TPL = unit === 'W13' ? ['我選了＿＿，因為＿＿', '我把＿＿改成＿＿', '套用後玩起來，＿＿跟我想的不一樣'] : ['我想放進遊戲的台南東西是＿＿（像廟、節慶、小吃、老街）', '我想讓它在遊戲裡變成＿＿', '我現在卡在＿＿'];
+    var TPL = unit === 'W13' ? ['我骰到（或疊了）＿＿和＿＿，我猜會＿＿', '貼到 AI Studio 玩了之後，＿＿跟我猜的不一樣', '我要留＿＿、換掉＿＿，因為＿＿'] : ['我想放進遊戲的台南東西是＿＿（像廟、節慶、小吃、老街）', '我想讓它在遊戲裡變成＿＿', '我現在卡在＿＿'];
     el.innerHTML = '<div class="tk"><div class="log" id="tk-log" aria-live="polite"></div>'
       + '<p class="note" id="tk-warn" style="margin:4px 0">' + T('AI 不一定是對的') + '</p>'
       + '<div class="hints" id="tk-hints"></div>'

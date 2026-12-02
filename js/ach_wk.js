@@ -2,7 +2,7 @@
    只讀這台裝置已有的紀錄：編輯器（wh-engine-v1／versions／blocks）、玩法矩陣（w13mx）、助教（talk_*、ct_code_W13）。不上傳、不計分。 */
 (function () {
   var U = ((location.pathname.match(/w1([24-6])\.html/) || [])[1]) ? 'W1' + location.pathname.match(/w1([24-6])\.html/)[1] : null; if (!U) return;
-  var WN = { W12: 'Claude 自動企劃與介面編輯', W14: 'Figma 遊戲換皮編輯器', W15: '遊戲美術與出處整理', W16: 'AI Studio 遊戲成品發表' }[U];
+  var WN = { W12: 'Claude 自動企劃與介面編輯', W14: '遊戲換皮積木', W15: '遊戲美術與出處整理', W16: 'AI Studio 遊戲成品發表' }[U];
   var ID = /gd_/.test(location.pathname) || document.documentElement.lang === 'id';
   function J(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
   function talks(unit) {

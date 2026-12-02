@@ -400,14 +400,17 @@
       if (n.__djZh == null) n.__djZh = n.nodeValue;
       var zh = n.__djZh, key = zh.trim();
       if (!key) continue;
-      n.nodeValue = (lang === 'zh') ? zh
-        : zh.replace(key, (GATE_I18N[key] && GATE_I18N[key][lang]) || key);
+      var tr = GATE_I18N[key] && GATE_I18N[key][lang];
+      /* 12-02 楊老師：印尼版要夾雜中文——印尼模式中文在前、印尼文在後，兩種都留。 */
+      if (tr && lang === 'id') tr = key + ' / ' + tr;
+      n.nodeValue = (lang === 'zh') ? zh : zh.replace(key, tr || key);
     }
     var envI = document.getElementById('dj-env');
     if (envI) {
       if (envI.__djZh == null) envI.__djZh = envI.placeholder;
       envI.placeholder = (lang === 'zh') ? envI.__djZh
-        : ((GATE_I18N[envI.__djZh] && GATE_I18N[envI.__djZh][lang]) || envI.__djZh);
+        : ((GATE_I18N[envI.__djZh] && GATE_I18N[envI.__djZh][lang])
+          ? (lang === 'id' ? envI.__djZh + ' / ' : '') + GATE_I18N[envI.__djZh][lang] : envI.__djZh);
     }
   }
   function setLangShared(k) {

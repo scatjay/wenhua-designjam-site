@@ -71,6 +71,7 @@
     + '.sknp .tip{margin:0;padding:9px 12px 0;font-size:13px;line-height:1.55;color:var(--ink);font-weight:600}'
     + '.sknp .cmd{background:var(--card);border:2px solid var(--g);border-radius:12px;overflow:hidden;margin:0 0 10px}.sknp .cmd .hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:var(--g);color:#fff;padding:7px 12px;font-weight:700;font-size:14px}.sknp .cmd .hd span{font-weight:400;font-size:12.5px;color:#fff}'
     + '.sknp .cmd pre{margin:0;padding:10px 12px;font:13px/1.65 ui-monospace,Consolas,"Noto Sans TC",monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:var(--ink);background:var(--card);border:0;border-radius:0;overflow:visible;max-height:none}.sknp .cmd .ft{border-top:2px dashed var(--line);padding:9px 12px}'
+    + '.sknp .vslot{border:2px dashed var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:13px;line-height:1.55;color:var(--ink);background:var(--card)}.sknp details.fallback{margin:0 0 10px}.sknp details.fallback summary{cursor:pointer;font-weight:700;font-size:14px;min-height:40px;display:flex;align-items:center;color:var(--ink)}.sknp details.fallback .tip{padding:0 0 8px}'
     + '.sknp .cp{width:100%;font-weight:700;font-size:15px;border:0;border-radius:9px;padding:12px;background:var(--g);color:#fff}.sknp .cp:disabled{cursor:default;background:#5f6368;color:#fff}'
     + '.sknp .where{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink);font-weight:600}.sknp .note{font-size:12.5px;color:var(--sub);margin:6px 0 0;line-height:1.5}'
     + '.sknp .fig{grid-column:1/-1;margin:0;font-size:12.5px;line-height:1.5;color:var(--sub);border-top:1px solid var(--line);padding-top:8px}'
@@ -129,14 +130,14 @@
     claude: function (L, id, W) {
       var name = NAMES[id] || id, one = ONE[id] || '', raw = String(D.CLAUDE_HEAD || '') + String(D.CLAUDE_TAIL || '');
       function fill(t) { return String(t || '').split('{game}').join(name).split('{oneLine}').join(one); }
-      return [fill(D.CLAUDE_HEAD), raw.indexOf('{game}') < 0 ? '遊戲：' + name + (one ? '（' + one + '）' : '') : '', W.length ? '上週的玩法有：' + names13(W) + '（畫面上要看得到對應的元素）：\n' + W.map(function (b) { return '- ' + b.t + '：' + dot(b.see); }).join('\n') : '', '換皮積木（照順序套用；同一類有兩塊時，以後面那塊為準）：', items(L, 'claude'), fill(D.CLAUDE_TAIL)].filter(Boolean).join('\n');
+      return [fill(D.CLAUDE_HEAD), raw.indexOf('{game}') < 0 ? '遊戲：' + name + (one ? '（' + one + '）' : '') : '', W.length ? '上週的玩法有：' + names13(W) + '（截圖裡已經有的對應元素請保留）：\n' + W.map(function (b) { return '- ' + b.t + '：' + dot(b.see); }).join('\n') : '', '換皮積木（照順序套用；同一類有兩塊時，以後面那塊為準）：', items(L, 'claude'), fill(D.CLAUDE_TAIL)].filter(Boolean).join('\n');
     },
     png: function (L, id, W, redo) { return before(W, redo) + D.pngHead + '\n' + items(L, 'cmd') + sees(L); }
   };
   var TABS = [
-    { k: 'a', tab: '路線 A（快）', hd: '給 AI Studio 的換皮指令', btn: '複製換皮指令', how: 'copy', tip: '最快的做法：複製這份，貼到你 W13 的 AI Studio 專案，等它做完玩一局。', done: '已複製，貼到 AI Studio' },
-    { k: 'claude', tab: '路線 B-1 給 Claude', hd: '給 Claude 的指令', btn: '複製給 Claude 的指令', how: 'claude', tip: '想自己畫畫面：複製這份，貼到你自己的 Claude（免費版，先接上官方的 Figma 連接器），讓它在你的 Figma 畫出換皮畫面；再到 Figma 把畫面匯出成 PNG。', done: '已複製，貼到 Claude' },
-    { k: 'png', tab: '路線 B-2 給 AI Studio（附圖）', hd: '給 AI Studio 的指令（附上 PNG）', btn: '複製附圖指令', how: 'png', tip: '拿到 PNG 之後：回到你 W13 的 AI Studio 專案，附上 PNG，再貼這份指令。', done: '已複製，附上 PNG 一起貼' }
+    { k: 'claude', hd: '① 給 Claude 的指令', btn: '① 複製給 Claude 的指令', how: 'claude', tip: '先把現在的遊戲截圖 1–3 張貼到 claude.ai 新對話（先接好 Figma 連接器），再貼這份指令。跳出核准視窗按「允許一次」。看完 Figma，回同一個對話只提 1 個細部修改，再把畫面匯出成 PNG。', done: '已複製，貼到 Claude', slot: '示範片一：AI Studio 截圖貼回 Claude → 辨識 → 在 Figma 生成與細修（影片準備中）' },
+    { k: 'png', hd: '② 給 AI Studio 的指令（附上 PNG）', btn: '② 複製給 AI Studio 的指令', how: 'png', tip: '回到你 W13 的 AI Studio 專案，附上 Figma 匯出的 PNG，再貼這份指令。改完玩一局，和改之前的截圖比。', done: '已複製，附上 PNG 一起貼', slot: '示範片二：Figma 改好 → 匯出 PNG → 丟回 AI Studio 改（影片準備中）' },
+    { k: 'a', hd: '退路：不附圖的換皮指令', btn: '複製換皮指令（退路）', how: 'copy', tip: '只有 Claude 和 Figma 兩條都走不通時才用：貼到你 W13 的 AI Studio 專案，並在助教對話裡說卡在哪。', done: '已複製，貼到 AI Studio' }
   ];
 
   /* ---------- 看哪一層 ---------- */
@@ -215,22 +216,25 @@
       + '<div class="cols"><label><input type="checkbox" class="f-on1">用主色<input type="color" class="f-c1" value="#a8322a" aria-label="主色"></label><label><input type="checkbox" class="f-on2">用背景色<input type="color" class="f-c2" value="#f4e6c8" aria-label="背景色"></label></div>'
       + '<button type="button" class="add">做成積木</button><p class="msg f-msg" role="status" hidden></p></div>';
   }
+  function cmdHTML(sn, t) {
+    return (t.slot ? '<div class="vslot" data-vslot="' + t.k + '">' + t.slot + '</div>' : '') + '<div class="cmd" id="skp' + sn + t.k + '" data-panel="' + t.k + '"><div class="hd">' + t.hd + '<span class="nb"></span></div><p class="tip">' + t.tip + '</p><pre></pre><div class="ft"><button type="button" class="cp" data-cp="' + t.k + '">' + t.btn + '</button></div></div>';
+  }
   function build(el, id) {
     var name = NAMES[id] || id, sn = ++uidn;
     el.className = 'skn sknp'; theme(el, id); el.setAttribute('data-i18n-off', '1');
     el.innerHTML = '<div class="phw"><div class="ph"><video muted loop playsinline autoplay preload="none" poster="' + esc(SITE + 'clips/' + id + '.jpg') + '" src="' + esc(SITE + 'clips/' + id + '.mp4') + '"></video><div class="ly skov"></div><span class="sy">示意畫面・遊戲本身不會變</span></div><p class="vnote" role="status"></p></div>'
-      + '<div class="sd"><h4>幫「' + esc(name) + '」換皮</h4><ol class="how3"><li>點換皮積木（或按「🎲 隨機組一組」）</li><li>到下面的指令卡選一條路：<b>A</b> 直接複製換皮指令；<b>B</b> 先請 Claude 畫畫面</li><li>貼到你 W13 的 AI Studio 專案，等它做完玩一局</li></ol>'
+      + '<div class="sd"><h4>幫「' + esc(name) + '」換皮</h4><ol class="how3"><li>點換皮積木（或按「🎲 隨機組一組」）</li><li>把現在的遊戲截圖給 Claude，按「①」貼指令，在 Figma 細修後匯出 PNG</li><li>回你 W13 的 AI Studio 專案附上 PNG，按「②」貼指令，做完玩一局</li></ol>'
       + '<div class="rnd"><button type="button" class="dice">🎲 隨機組一組</button><div class="nums" role="group" aria-label="抽幾塊"><span>抽幾塊</span>' + [2, 3, 5].map(function (n) { return '<button type="button" data-n="' + n + '" aria-pressed="' + (n === 3) + '">' + n + ' 塊</button>'; }).join('') + '</div><div class="res" aria-live="polite" hidden><span></span><button type="button" class="again">再抽一組</button></div><p class="msg r-msg" role="status" hidden></p></div>'
       + '<div class="views" role="group" aria-label="積木塔和示意要看哪一種">' + VIEWS.map(function (v) { return '<button type="button" data-view="' + v.k + '" aria-pressed="false">' + v.t + '</button>'; }).join('') + '</div>'
       + '<div class="tower" aria-label="積木塔"></div><p class="msg many" role="status" hidden>一次改太多，AI Studio 比較容易跑掉；建議 3 塊左右。</p><p class="note">按 🔒 鎖住喜歡的那塊，再抽時會留著；按 ✕ 拿掉。同一類疊兩塊時，示意畫面看到的是比較晚疊的那一塊。</p>'
       + '<div class="w13" hidden><h5>上週的玩法積木（W13）</h5><p class="msg none13" role="status" hidden>這台電腦找不到你上週的積木，下面點一下你上週疊的那幾塊</p><p class="note src13"></p><div class="grp p13" role="group" aria-label="上週的玩法積木"></div><label class="redo" hidden><input type="checkbox" class="f-redo">上週沒做完？一起貼玩法指令</label></div>'
       + '<div class="exs" hidden><h5>看範例（左右滑）</h5><div class="exrow"></div></div>'
       + '<h5>換皮積木（想疊幾塊都可以）</h5><div class="chips"></div><button type="button" class="mk" aria-expanded="false">＋ 自己做一塊</button>' + formHTML()
-      + '<h5>指令卡（兩條路用的是同一組積木）</h5><div class="tabs" role="tablist">' + TABS.map(function (t, i) { return '<button type="button" role="tab" id="skt' + sn + t.k + '" aria-controls="skp' + sn + t.k + '" data-tab="' + t.k + '" aria-selected="' + (i === 0) + '">' + t.tab + '</button>'; }).join('') + '</div>'
+      + '<h5>指令卡（照 ①、② 的順序做）</h5>'
       + '<p class="note always">指令永遠包含：換皮；上週玩法只當背景，勾『一起貼玩法指令』才會附上。</p>'
-      + TABS.map(function (t, i) { return '<div class="cmd" role="tabpanel" id="skp' + sn + t.k + '" aria-labelledby="skt' + sn + t.k + '" data-panel="' + t.k + '"' + (i ? ' hidden' : '') + '><div class="hd">' + t.hd + '<span class="nb"></span></div><p class="tip">' + t.tip + '</p><pre></pre><div class="ft"><button type="button" class="cp" data-cp="' + t.k + '">' + t.btn + '</button></div></div>'; }).join('')
-      + '<p class="where">貼在你 W13 那個 AI Studio 專案（左側 My apps 找到它），不要按 New app，免費帳號的專案數有上限。</p></div>'
-      + '<p class="fig">選做：想自己畫圖，用 Figma 畫好匯出 PNG，貼到 AI Studio 時一起附上。</p>';
+      + cmdHTML(sn, TABS[0]) + cmdHTML(sn, TABS[1])
+      + '<details class="fallback"><summary>卡住時的退路</summary><p class="tip">Claude 免費版跳出「訊息上限」：照畫面寫的重設時間回來接著做。Figma 寫入失敗（常見於非教育版帳號，老師還沒實測過）：在 Figma 自己照積木改 1–2 處，再匯出 PNG。</p>' + cmdHTML(sn, TABS[2]) + '</details>'
+      + '<p class="where">貼在你 W13 那個 AI Studio 專案（左側 My apps 找到它），不要按 New app，免費帳號的專案數有上限。</p></div>';
     el.querySelector('.mk').setAttribute('aria-controls', el.querySelector('.form').id);
 
     var P = [], locked = {}, N = 3;

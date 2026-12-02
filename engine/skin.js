@@ -1,10 +1,12 @@
 /* W14 換皮卡：選你 W13 那一款 → 疊換皮積木（內建＋自己做的）→ 手機示意 → 複製換皮指令貼到 AI Studio。
-   學習單放 <div class="skn" data-g="rhythm"></div> 就會長出一張卡。只存這台裝置：w14skin、w14combos、w14mine。 */
+   學習單放 <div class="skn" data-g="rhythm"></div> 就會長出一張卡。只存這台裝置：w14skin、w14combos、w14mine、w14base、w14view；讀 W13 留下的 w13stack、w13combos。 */
 (function () {
   if (window.__skn) return; window.__skn = 1;
   var ME = document.currentScript && document.currentScript.src || location.href, ROOT = ME.replace(/[?#].*$/, '').replace(/[^/]*$/, ''), SITE = ROOT.replace(/engine\/$/, '');
   var VER = (ME.split('v=')[1] || '1');
-  var D = null, NAMES = {}, ONE = {}, CARDS = [], EX = [];
+  var D = null, NAMES = {}, ONE = {}, CARDS = [], EX = [], W13 = null;
+  /* 上週玩法積木的顏色（沿用 W13 玩法卡，橘與綠略加深讓小字清楚） */
+  var K13 = { scene: '#2f6fb0', char: '#7a4fb0', rule: '#a85a12', end: '#1f7552' };
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* 12 款主題色與底紋（沿用 W13 玩法卡） */
@@ -46,6 +48,16 @@
     + '.sknp .slab.fall{animation:sknin .5s cubic-bezier(.2,1.5,.4,1) both}.sknp .slab.lk{outline:3px solid #f2b705;outline-offset:0}'
     + '.sknp .slab .tx{flex:1;overflow-wrap:anywhere;line-height:1.4;color:#fff}.sknp .slab small{display:block;font-weight:400;font-size:12px;color:#fff}'
     + '.sknp .slab button{flex:0 0 auto;min-width:36px;min-height:36px;border-radius:9px;border:1.5px solid #fff;background:rgba(0,0,0,.28);color:#fff;font-size:14px;font-weight:700;padding:2px 7px}.sknp .slab .lock[aria-pressed="true"]{background:#ffe08a;border-color:#ffe08a;color:#3a2800}'
+    + '.sknp .slab.old{min-height:44px}.sknp .div13{text-align:center;font-size:13px;font-weight:800;color:var(--head);border-bottom:2px dashed var(--g);padding:4px 0 3px;margin:2px 0}'
+    + '.sknp .pchip{font-weight:600;font-size:13px;border:2px solid var(--c);color:var(--ink);background:var(--card);border-radius:8px;padding:5px 10px;min-height:36px;max-width:100%;overflow-wrap:anywhere}.sknp .pchip[aria-pressed="true"]{background:var(--c);color:#fff}.sknp .pchip[aria-pressed="true"]:before{content:"✓ "}.sknp .p13{margin-top:6px}.sknp .redo{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--ink);min-height:36px;cursor:pointer}.sknp .redo input{width:20px;height:20px;margin:0;flex:0 0 auto}'
+    + '.sknp .phw{width:212px}.sknp .vnote{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink);font-weight:600;text-align:center}@media(max-width:560px){.sknp .phw{margin:0 auto}}'
+    + '.sknp .views{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.sknp .views button{flex:1 1 auto;min-height:38px;border-radius:999px;border:2px solid var(--g);background:var(--card);color:var(--ink);font-weight:700;font-size:13px;padding:5px 10px}.sknp .views button[aria-pressed="true"]{background:var(--g);color:#fff}'
+    + '.sknp .ph .ui>*{flex-shrink:0}.sknp .ph .ui{overflow:hidden}.sknp .ui.mix{gap:4px;padding-bottom:12px}.sknp .ui.mix .pc{width:60px;height:80px}.sknp .ui.mix .pt{font-size:13px;padding:3px 8px}.sknp .ui.mix .pbs{gap:4px;margin-top:0}.sknp .ui.mix .pb{padding:3px 6px;font-size:12px}'
+    + '.sknp .w{width:100%;background:#fffdf7;border:2px solid var(--c);border-radius:9px;padding:4px 7px;font-size:11.5px;line-height:1.35;box-shadow:0 3px 10px rgba(0,0,0,.28);animation:sknin .45s cubic-bezier(.2,1.5,.4,1) both;color:#2b2a28}.sknp .w b{color:var(--c);font-weight:700}.sknp .w .r{display:flex;gap:5px;align-items:center;justify-content:space-between}'
+    + '.sknp .w .bt{flex:1;text-align:center;border-radius:6px;padding:2px 4px;background:var(--c);color:#fff;font-size:11px}.sknp .w .bt.off{background:#d8d2c8;color:#4d4842}'
+    + '.sknp .w .bar2{height:6px;border-radius:9px;background:#e6ddcc;overflow:hidden;margin-top:3px}.sknp .w .bar2 i{display:block;height:100%;background:var(--c);animation:sknt 6s linear infinite;transform-origin:left}@keyframes sknt{to{transform:scaleX(0)}}'
+    + '.sknp .w .dots{display:flex;align-items:center;gap:3px;margin-top:3px}.sknp .w .dots i{width:10px;height:10px;border-radius:50%;background:#d8cdb9}.sknp .w .dots i.n{background:var(--c)}.sknp .w .dots s{flex:1;height:2px;background:#d8cdb9}'
+    + '.sknp .w .blink{animation:sknb 1.8s steps(1) infinite}@keyframes sknb{50%{opacity:.6}}.sknp .w .pop{display:inline-block;font-weight:800;color:var(--c)}'
     + '.sknp .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 9px}.sknp .grp .gl{flex:0 0 100%;font-size:12.5px;font-weight:700;color:var(--sub)}'
     + '.sknp .chip{font-weight:600;font-size:13.5px;border:2px solid var(--c);color:var(--ink);background:var(--card);border-radius:999px;padding:6px 12px;min-height:36px;max-width:100%;overflow-wrap:anywhere;text-align:left;line-height:1.35}.sknp .chip[aria-pressed="true"]{background:var(--c);color:#fff}.sknp .chip[aria-pressed="true"]:before{content:"✓ "}'
     + '.sknp .mw{display:inline-flex;align-items:center;gap:3px;max-width:100%}.sknp .mw .chip{flex:0 1 auto}.sknp .del{flex:0 0 auto;min-height:36px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:12px;padding:4px 9px}.sknp .del.sure{background:#9d1c14;border-color:#9d1c14;color:#fff;font-weight:700}'
@@ -103,21 +115,61 @@
   function dot(t) { return String(t || '').replace(/。$/, '') + '。'; }
   function sees(L) { return '\n\n每項做完要看得到：\n' + L.map(function (b, i) { return (i + 1) + '. ' + dot(b.see); }).join('\n'); }
   function items(L, f) { return L.map(function (b, i) { return (i + 1) + '.【' + b.t + '】' + dot(b[f]); }).join('\n'); }
+  /* 上週的玩法：寫進指令當背景；勾了「一起貼玩法指令」就把上週的 cmd 放在最前面 */
+  function names13(W) { return W.map(function (b) { return b.t; }).join('、'); }
+  function before(W, redo) {
+    if (!W.length) return '';
+    if (!redo) return '這個遊戲上週已經加了這些玩法：' + names13(W) + '，請保留它們，不要改規則、數字、文字、資料和函式；這次只改外觀：\n';
+    return '上週沒做完的玩法，請先照下面做（一塊一塊加，每加完一塊先停下來告訴我改了什麼）：\n' + W.map(function (b, i) { return (i + 1) + '.【' + b.t + '】' + dot(b.cmd) + '（做完要看得到：' + String(b.see).replace(/。$/, '') + '）'; }).join('\n')
+      + '\n\n上面的玩法（' + names13(W) + '）做好後請保留它們；接下來不要改規則、數字、文字、資料和函式，只改外觀：\n';
+  }
   /* 三份指令都由同一疊積木組出來；固定句放在 skin_data.json，改 json 就會換 */
   var CMDS = {
-    a: function (L) { return D.head + '\n' + items(L, 'cmd') + sees(L); },
-    claude: function (L, id) {
+    a: function (L, id, W, redo) { return before(W, redo) + D.head + '\n' + items(L, 'cmd') + sees(L); },
+    claude: function (L, id, W) {
       var name = NAMES[id] || id, one = ONE[id] || '', raw = String(D.CLAUDE_HEAD || '') + String(D.CLAUDE_TAIL || '');
       function fill(t) { return String(t || '').split('{game}').join(name).split('{oneLine}').join(one); }
-      return [fill(D.CLAUDE_HEAD), raw.indexOf('{game}') < 0 ? '遊戲：' + name + (one ? '（' + one + '）' : '') : '', '換皮積木（照順序套用；同一類有兩塊時，以後面那塊為準）：', items(L, 'claude'), fill(D.CLAUDE_TAIL)].filter(Boolean).join('\n');
+      return [fill(D.CLAUDE_HEAD), raw.indexOf('{game}') < 0 ? '遊戲：' + name + (one ? '（' + one + '）' : '') : '', W.length ? '上週的玩法有：' + names13(W) + '（畫面上要看得到對應的元素）：\n' + W.map(function (b) { return '- ' + b.t + '：' + dot(b.see); }).join('\n') : '', '換皮積木（照順序套用；同一類有兩塊時，以後面那塊為準）：', items(L, 'claude'), fill(D.CLAUDE_TAIL)].filter(Boolean).join('\n');
     },
-    png: function (L) { return D.pngHead + '\n' + items(L, 'cmd') + sees(L); }
+    png: function (L, id, W, redo) { return before(W, redo) + D.pngHead + '\n' + items(L, 'cmd') + sees(L); }
   };
   var TABS = [
     { k: 'a', tab: '路線 A（快）', hd: '給 AI Studio 的換皮指令', btn: '複製換皮指令', how: 'copy', tip: '最快的做法：複製這份，貼到你 W13 的 AI Studio 專案，等它做完玩一局。', done: '已複製，貼到 AI Studio' },
     { k: 'claude', tab: '路線 B-1 給 Claude', hd: '給 Claude 的指令', btn: '複製給 Claude 的指令', how: 'claude', tip: '想自己畫畫面：複製這份，貼到你自己的 Claude（免費版，先接上官方的 Figma 連接器），讓它在你的 Figma 畫出換皮畫面；再到 Figma 把畫面匯出成 PNG。', done: '已複製，貼到 Claude' },
     { k: 'png', tab: '路線 B-2 給 AI Studio（附圖）', hd: '給 AI Studio 的指令（附上 PNG）', btn: '複製附圖指令', how: 'png', tip: '拿到 PNG 之後：回到你 W13 的 AI Studio 專案，附上 PNG，再貼這份指令。', done: '已複製，附上 PNG 一起貼' }
   ];
+
+  /* ---------- 看哪一層 ---------- */
+  var VIEWS = [{ k: 'both', t: '兩種一起看', n: '現在看的是：玩法積木＋換皮積木一起（示意）。' }, { k: 'play', t: '只看玩法積木', n: '現在看的是：只有上週的玩法積木，沒有套換皮。' }, { k: 'skin', t: '只看換皮積木', n: '現在看的是：只有這週的換皮積木。' }];
+  var VIEWMEM = '';
+  function getView() { var v = VIEWMEM; try { v = localStorage.getItem('w14view') || v; } catch (e) {} return v === 'play' || v === 'skin' ? v : 'both'; }
+  function setView(v) { VIEWMEM = v; try { localStorage.setItem('w14view', v); } catch (e) {} sync13(); }
+  /* 玩法積木的手機示意（W13 玩法卡同一套畫法） */
+  function W(c, h) { return '<div class="w" style="--c:' + c + '">' + h + '</div>'; }
+  function play(b) {
+    var v = b.v || {}, c = K13[v.k] || K13.rule, t = esc(v.t || b.t);
+    switch (v.y) {
+      case 'timer': return W(c, '<div class="r"><b>剩 26 秒</b><span class="blink">時間到就自動選</span></div><div class="bar2"><i></i></div>');
+      case 'cost': return W(c, '<div class="r"><span class="bt">選這個　付體力 2</span></div><div class="r" style="margin-top:4px"><span class="bt off">選那個　體力不夠</span></div>');
+      case 'path': return W(c, '<div class="r"><span class="bt">硬拚（快）</span><span class="bt" style="--c:#1f7552">先問長輩（慢但安全）</span></div>');
+      case 'secret': return W(c, '<b class="blink">隱藏結局 開了</b><br>你連續做對了兩件小事');
+      case 'turns': return W(c, '<div class="r"><b>換你了</b><span>甲 3　乙 2</span></div>');
+      case 'best': return W(c, '<b>上次最好：86</b>');
+      case 'item': return W(c, '<div class="r"><span class="bt">香包</span><span class="bt">油燈</span><span class="bt off">用過了</span></div>');
+      case 'retry': return W(c, '<b>輸了，改一件事再來</b><div class="r" style="margin-top:3px"><span class="bt">換路</span><span class="bt">換人</span><span class="bt">換時間</span></div>');
+      case 'scene': { var d = ''; for (var i = 0; i < (v.n || 3); i++) d += '<i></i><s></s>'; return W(c, '<b>' + t + '</b><div class="dots">' + d + '<i class="n"></i></div>'); }
+      case 'char': return W(c, '<b>＋ ' + t + '</b><br>' + esc(v.s || ''));
+      case 'line': return W(c, '<div class="r"><span>' + t + '</span><b class="pop">' + esc(v.s || '12') + '</b></div>');
+      case 'ending': return W(c, '<b>新結局：' + t + '</b><br>' + esc(v.s || '條件符合才會出現'));
+      case 'tag': return W(c, '小上帝 剋 魁星 <span class="bt" style="flex:none;padding:1px 6px">原著</span> <span class="bt" style="flex:none;padding:1px 6px;--c:#a85a12">我的想像</span>');
+      case 'button': return W(c, '<div class="r"><span class="bt">' + t + '</span></div>' + (v.s ? esc(v.s) : ''));
+      case 'plus': return W(c, '<div class="r"><span>' + t + '</span><b class="pop">' + esc(v.s) + '</b></div>');
+      case 'event': return W(c, '<b>' + t + '</b><div class="r" style="margin-top:3px"><span class="bt">' + esc(v.a) + '</span><span class="bt">' + esc(v.b) + '</span></div>');
+      case 'combine': return W(c, '<div class="r"><span class="bt">線索甲</span>＋<span class="bt">線索乙</span>＝<b class="blink">新線索</b></div>');
+      case 'warn': return W('#b03030', '<b>放不下：</b>' + t);
+    }
+    return W(c, '<b>' + t + '</b>');
+  }
 
   /* ---------- 手機示意 ---------- */
   var fonts = {};
@@ -130,7 +182,11 @@
     o.f = filt.join(' ');
     return o;
   }
-  function paintPhone(el, id, L) {
+  function paintPhone(el, id, L, P13, view) {
+    if (view === 'play') L = []; if (view === 'skin') P13 = [];
+    var max = L.length ? 2 : 4, shown = P13.slice(-max), z = { t: '', m: '', b: '' };
+    shown.forEach(function (b) { z[(b.v && b.v.z) || 'm'] += play(b); });
+    if (P13.length > shown.length) z.t = '<div class="ptag"><span>玩法積木還有 ' + (P13.length - shown.length) + ' 塊，看積木塔</span></div>' + z.t;
     var o = look(L), v = el.querySelector('.ph video'), box = el.querySelector('.skov');
     font(o.gf); v.style.filter = o.f || '';
     var name = (NAMES[id] || id).split('・').pop(), tags = L.filter(function (b) { return b.mine; }).slice(-2);
@@ -139,13 +195,14 @@
     var ui = '';
     if (o.vars || o.title) ui += '<div class="pt"' + st(o.title) + '>' + esc(name) + '</div>';
     tags.forEach(function (b) { ui += '<div class="ptag"><span>我的：' + esc(b.t) + (b.look ? '（' + esc(b.look) + '）' : '') + '</span></div>'; });
+    ui += z.t; if (shown.length) ui += '<div class="pgap"></div>'; ui += z.m;
     if (o.char && CH[o.char]) ui += '<div class="pc" data-ch="' + esc(o.char) + '">' + CH[o.char] + '</div>';
     if (o.vars || o.btn || o.radius !== undefined) {
       var base = (o.btn || '') + (o.radius !== undefined ? ';border-radius:' + o.radius : '') + (o.title && o.title.indexOf('font-family') >= 0 ? ';' + (o.title.match(/font-family:[^;]+/) || [''])[0] : '');
-      ui += (o.char ? '' : '<div class="pgap"></div>') + '<div class="pbs"><div class="pb"' + st(base + (o.btn1 ? ';' + o.btn1 : '')) + '>開始遊戲</div><div class="pb"' + st(base) + '>怎麼玩</div></div>';
-    }
+      ui += (o.char ? '' : '<div class="pgap"></div>') + z.b + '<div class="pbs"><div class="pb"' + st(base + (o.btn1 ? ';' + o.btn1 : '')) + '>開始遊戲</div><div class="pb"' + st(base) + '>怎麼玩</div></div>';
+    } else if (z.b) ui += '<div class="pgap"></div>' + z.b;
     box.setAttribute('style', o.vars || '');
-    box.innerHTML = h + (ui ? '<div class="ui">' + ui + '</div>' : '');
+    box.innerHTML = h + (ui ? '<div class="ui' + (shown.length && L.length ? ' mix' : '') + '">' + ui + '</div>' : '');
   }
 
   /* ---------- 卡片 ---------- */
@@ -161,13 +218,16 @@
   function build(el, id) {
     var name = NAMES[id] || id, sn = ++uidn;
     el.className = 'skn sknp'; theme(el, id); el.setAttribute('data-i18n-off', '1');
-    el.innerHTML = '<div class="ph"><video muted loop playsinline autoplay preload="none" poster="' + esc(SITE + 'clips/' + id + '.jpg') + '" src="' + esc(SITE + 'clips/' + id + '.mp4') + '"></video><div class="ly skov"></div><span class="sy">示意畫面・遊戲本身不會變</span></div>'
+    el.innerHTML = '<div class="phw"><div class="ph"><video muted loop playsinline autoplay preload="none" poster="' + esc(SITE + 'clips/' + id + '.jpg') + '" src="' + esc(SITE + 'clips/' + id + '.mp4') + '"></video><div class="ly skov"></div><span class="sy">示意畫面・遊戲本身不會變</span></div><p class="vnote" role="status"></p></div>'
       + '<div class="sd"><h4>幫「' + esc(name) + '」換皮</h4><ol class="how3"><li>點換皮積木（或按「🎲 隨機組一組」）</li><li>到下面的指令卡選一條路：<b>A</b> 直接複製換皮指令；<b>B</b> 先請 Claude 畫畫面</li><li>貼到你 W13 的 AI Studio 專案，等它做完玩一局</li></ol>'
       + '<div class="rnd"><button type="button" class="dice">🎲 隨機組一組</button><div class="nums" role="group" aria-label="抽幾塊"><span>抽幾塊</span>' + [2, 3, 5].map(function (n) { return '<button type="button" data-n="' + n + '" aria-pressed="' + (n === 3) + '">' + n + ' 塊</button>'; }).join('') + '</div><div class="res" aria-live="polite" hidden><span></span><button type="button" class="again">再抽一組</button></div><p class="msg r-msg" role="status" hidden></p></div>'
+      + '<div class="views" role="group" aria-label="積木塔和示意要看哪一種">' + VIEWS.map(function (v) { return '<button type="button" data-view="' + v.k + '" aria-pressed="false">' + v.t + '</button>'; }).join('') + '</div>'
       + '<div class="tower" aria-label="積木塔"></div><p class="msg many" role="status" hidden>一次改太多，AI Studio 比較容易跑掉；建議 3 塊左右。</p><p class="note">按 🔒 鎖住喜歡的那塊，再抽時會留著；按 ✕ 拿掉。同一類疊兩塊時，示意畫面看到的是比較晚疊的那一塊。</p>'
+      + '<div class="w13" hidden><h5>上週的玩法積木（W13）</h5><p class="msg none13" role="status" hidden>這台電腦找不到你上週的積木，下面點一下你上週疊的那幾塊</p><p class="note src13"></p><div class="grp p13" role="group" aria-label="上週的玩法積木"></div><label class="redo" hidden><input type="checkbox" class="f-redo">上週沒做完？一起貼玩法指令</label></div>'
       + '<div class="exs" hidden><h5>看範例（左右滑）</h5><div class="exrow"></div></div>'
       + '<h5>換皮積木（想疊幾塊都可以）</h5><div class="chips"></div><button type="button" class="mk" aria-expanded="false">＋ 自己做一塊</button>' + formHTML()
       + '<h5>指令卡（兩條路用的是同一組積木）</h5><div class="tabs" role="tablist">' + TABS.map(function (t, i) { return '<button type="button" role="tab" id="skt' + sn + t.k + '" aria-controls="skp' + sn + t.k + '" data-tab="' + t.k + '" aria-selected="' + (i === 0) + '">' + t.tab + '</button>'; }).join('') + '</div>'
+      + '<p class="note always">指令永遠包含：換皮；上週玩法只當背景，勾『一起貼玩法指令』才會附上。</p>'
       + TABS.map(function (t, i) { return '<div class="cmd" role="tabpanel" id="skp' + sn + t.k + '" aria-labelledby="skt' + sn + t.k + '" data-panel="' + t.k + '"' + (i ? ' hidden' : '') + '><div class="hd">' + t.hd + '<span class="nb"></span></div><p class="tip">' + t.tip + '</p><pre></pre><div class="ft"><button type="button" class="cp" data-cp="' + t.k + '">' + t.btn + '</button></div></div>'; }).join('')
       + '<p class="where">貼在你 W13 那個 AI Studio 專案（左側 My apps 找到它），不要按 New app，免費帳號的專案數有上限。</p></div>'
       + '<p class="fig">選做：想自己畫圖，用 Figma 畫好匯出 PNG，貼到 AI Studio 時一起附上。</p>';
@@ -177,6 +237,38 @@
     function $(s) { return el.querySelector(s); }
     function has(b) { return P.indexOf(b.id) >= 0; }
     function pile() { var m = {}; all().forEach(function (b) { m[b.id] = b; }); P = P.filter(function (k) { return m[k]; }); return P.map(function (k) { return m[k]; }); }
+    /* ---- 上週（W13）的玩法積木 ---- */
+    var last13 = '';
+    function pool13() { var g = W13 && W13.games && W13.games[id], seen = {}; if (!g) return []; return (g.blocks || []).concat(W13.general || []).filter(function (b) { if (seen[' ' + b.t]) return false; seen[' ' + b.t] = 1; return true; }); }
+    function valid13(n) { var P13 = pool13(), out = []; (Array.isArray(n) ? n : []).forEach(function (t) { var b = P13.filter(function (x) { return x.t === t; })[0]; if (b && out.indexOf(b) < 0) out.push(b); }); return out; }
+    /* 來源順序：這台電腦的 w13stack → w13combos 裡這一款最後記下的組合 → 沒有 */
+    function auto13() {
+      var L = valid13(rd('w13stack')[id]); if (L.length) return { src: 'stack', L: L };
+      var keys = Object.keys(rd('w13combos')).filter(function (k) { return k.indexOf(id + ':') === 0; });
+      for (var i = keys.length - 1; i >= 0; i--) { L = valid13(keys[i].slice(id.length + 1).split('+')); if (L.length) return { src: 'combo', L: L }; }
+      return { src: '', L: [] };
+    }
+    /* 自己勾過就用自己勾的；之後 W13 那邊又改了，改回自動帶入 */
+    function base13() {
+      var a = auto13(), sig = a.L.map(function (b) { return b.t; }).join('+'), m = rd('w14base')[id];
+      if (m && Array.isArray(m.n) && m.from === sig) return { src: 'pick', L: valid13(m.n), sig: sig };
+      return { src: a.src, L: a.L, sig: sig };
+    }
+    function key13(b) { return b.src + '|' + b.L.map(function (x) { return x.t; }).join('+'); }
+    function toggle13(t) {
+      var b = base13(), n = b.L.map(function (x) { return x.t; }), i = n.indexOf(t); if (i >= 0) n.splice(i, 1); else n.push(t);
+      var o = rd('w14base'); o[id] = { n: n, from: b.sig }; if (!wr('w14base', o)) say('.r-msg', '這台裝置不讓網頁存資料，重新整理後勾選會不見。');
+      render();
+      var x = [].filter.call(el.querySelectorAll('.pchip'), function (q) { return q.dataset.p === t; })[0]; if (x) x.focus({ preventScroll: true });
+    }
+    function paint13(b) {
+      var P13 = pool13(), on = b.L.map(function (x) { return x.t; });
+      $('.w13').hidden = !P13.length;
+      $('.p13').innerHTML = P13.map(function (x) { return '<button type="button" class="pchip" data-p="' + esc(x.t) + '" title="' + esc(x.see) + '" style="--c:' + (K13[x.v && x.v.k] || K13.rule) + '" aria-pressed="' + (on.indexOf(x.t) >= 0) + '">' + esc(x.t) + '</button>'; }).join('');
+      $('.none13').hidden = !(b.src === '' && !on.length);
+      $('.src13').textContent = b.src === 'stack' ? '已帶入你上週在這台電腦疊的積木；不對的話，點下面改。' : b.src === 'combo' ? '帶入的是這台電腦記到的上週組合；不對的話，點下面改。' : b.src === 'pick' ? '現在用的是你自己勾的這幾塊。' : '';
+      $('.redo').hidden = !on.length; if (!on.length) $('.f-redo').checked = false;
+    }
     function chips() {
       var A = all(), h = '';
       function chip(b) { return '<button type="button" class="chip" data-id="' + esc(b.id) + '" style="--c:' + catOf(b.k).c + '" aria-pressed="false">' + esc(b.t) + (b.mine ? '（' + esc(b.k) + '）' : '') + '</button>'; }
@@ -186,18 +278,20 @@
       $('.chips').innerHTML = h;
     }
     function render(fresh) {
-      var L = pile();
+      var L = pile(), B13 = base13(), view = getView(); last13 = key13(B13) + view; paint13(B13);
+      [].forEach.call(el.querySelectorAll('[data-view]'), function (x) { x.setAttribute('aria-pressed', x.dataset.view === view ? 'true' : 'false'); });
+      $('.vnote').textContent = VIEWS.filter(function (v) { return v.k === view; })[0].n;
       [].forEach.call(el.querySelectorAll('.chip'), function (x) { x.setAttribute('aria-pressed', P.indexOf(x.dataset.id) >= 0 ? 'true' : 'false'); });
-      paintPhone(el, id, L);
+      paintPhone(el, id, L, B13.L, view);
       var f = 0;
-      $('.tower').innerHTML = '<div class="slab base" style="--c:#5a3f24"><span class="tx">底：' + esc(name) + '</span></div>' + L.map(function (b) {
+      $('.tower').innerHTML = '<div class="slab base" style="--c:#5a3f24"><span class="tx">底：' + esc(name) + '</span></div>' + (view === 'skin' ? [] : B13.L).map(function (b) { return '<div class="slab old" style="--c:' + (K13[b.v && b.v.k] || K13.rule) + '"><span class="tx">＋ ' + esc(b.t) + '<small>玩法積木・上週｜' + esc(b.see) + '</small></span></div>'; }).join('') + (view === 'both' ? '<div class="div13">這週換皮 ↑</div>' : '') + (view === 'play' ? [] : L).map(function (b) {
         var isNew = fresh && fresh.indexOf(b.id) >= 0, lk = !!locked[b.id];
         return '<div class="slab' + (isNew ? ' fall' : '') + (lk ? ' lk' : '') + '" data-id="' + esc(b.id) + '" style="--c:' + catOf(b.k).c + (isNew ? ';animation-delay:' + (f++ * .13).toFixed(2) + 's' : '') + '"><span class="tx">＋ ' + (b.mine ? '我的・' : '') + esc(b.t) + '<small>' + esc(b.k) + '｜' + esc(b.see) + '</small></span><button type="button" class="lock" data-lock="' + esc(b.id) + '" aria-pressed="' + lk + '" aria-label="' + (lk ? '解開' : '鎖住這塊') + '：' + esc(b.t) + '" title="' + (lk ? '已鎖住，再抽會保留' : '鎖住這塊') + '">' + (lk ? '🔒' : '🔓') + '</button><button type="button" class="rm" data-rm="' + esc(b.id) + '" aria-label="拿掉：' + esc(b.t) + '">✕</button></div>';
       }).join('');
       $('.many').hidden = L.length <= 5;
       TABS.forEach(function (t) {
         var p = $('[data-panel="' + t.k + '"]');
-        p.querySelector('pre').textContent = L.length ? CMDS[t.k](L, id) : '先在上面點一塊換皮積木，或按「🎲 隨機組一組」，指令會出現在這裡。';
+        p.querySelector('pre').textContent = L.length ? CMDS[t.k](L, id, B13.L, $('.f-redo').checked) : '先在上面點一塊換皮積木，或按「🎲 隨機組一組」，指令會出現在這裡。';
         p.querySelector('.nb').textContent = '換了 ' + L.length + ' 塊';
         p.querySelector('.cp').disabled = !L.length;
       });
@@ -263,7 +357,8 @@
       CARDS.forEach(function (c) { c.drop('m:' + u); });
     }
     function copy(btn) {
-      var L = pile(); if (!L.length) return; var T = TABS.filter(function (x) { return x.k === btn.dataset.cp; })[0], t = CMDS[T.k](L, id);
+      var L = pile(); if (!L.length) return; var T = TABS.filter(function (x) { return x.k === btn.dataset.cp; })[0], B13 = base13(); if (key13(B13) + getView() !== last13) render();
+      var t = CMDS[T.k](L, id, B13.L, $('.f-redo').checked);
       mark(id, L, 2); comboLog(id, L, T.how);
       function done(m) { btn.textContent = m; clearTimeout(btn.__t); btn.__t = setTimeout(function () { btn.textContent = T.btn; }, 2400); }
       function fb() { var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); done(ok ? T.done : '沒複製成功，請長按上面的指令全選複製'); }
@@ -271,6 +366,7 @@
     }
     el.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b || !el.contains(b)) return;
+      if (getView() === 'play' && (b.classList.contains('chip') || b.classList.contains('dice') || b.classList.contains('again') || b.classList.contains('use') || b.classList.contains('add'))) setView('both');
       if (b.classList.contains('chip')) { var k = b.dataset.id, i = P.indexOf(k); hideRes(); if (i >= 0) { P.splice(i, 1); delete locked[k]; render(); } else { P.push(k); mark(id, pile().filter(function (x) { return x.id === k; }), 1); render([k]); } return; }
       if (b.dataset.lock) { var q = b.dataset.lock; if (locked[q]) delete locked[q]; else locked[q] = 1; say('.r-msg', ''); render(); var nb = [].filter.call(el.querySelectorAll('.lock'), function (x) { return x.dataset.lock === q; })[0]; if (nb) nb.focus({ preventScroll: true }); return; }
       if (b.dataset.rm) { var r = P.indexOf(b.dataset.rm); if (r >= 0) P.splice(r, 1); delete locked[b.dataset.rm]; hideRes(); render(); return; }
@@ -279,22 +375,30 @@
       if (b.classList.contains('mk')) { var fm = $('.form'); fm.hidden = !fm.hidden; b.setAttribute('aria-expanded', String(!fm.hidden)); say('.f-msg', ''); return; }
       if (b.classList.contains('add')) { make(); return; }
       if (b.dataset.del) { del(b); return; }
+      if (b.dataset.view) { setView(b.dataset.view); return; }
+      if (b.classList.contains('pchip')) { if (getView() === 'skin') setView('both'); toggle13(b.dataset.p); return; }
       if (b.dataset.tab) { [].forEach.call(el.querySelectorAll('[data-tab]'), function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); [].forEach.call(el.querySelectorAll('[data-panel]'), function (x) { x.hidden = x.dataset.panel !== b.dataset.tab; }); return; }
       if (b.classList.contains('use')) { use(b.__names); return; }
       if (b.classList.contains('cp')) copy(b);
     });
     el.addEventListener('input', function (e) { var c = e.target.classList; if (c.contains('f-c1')) $('.f-on1').checked = true; if (c.contains('f-c2')) $('.f-on2').checked = true; });
-    var card = { el: el, refresh: function () { chips(); render(); }, drop: function (k) { var i = P.indexOf(k); if (i >= 0) P.splice(i, 1); delete locked[k]; $('.res').hidden = true; chips(); render(); } };
+    el.addEventListener('change', function (e) { if (e.target.classList.contains('f-redo')) render(); });
+    var card = { el: el, sync: function () { if (key13(base13()) + getView() !== last13) render(); }, refresh: function () { chips(); render(); }, drop: function (k) { var i = P.indexOf(k); if (i >= 0) P.splice(i, 1); delete locked[k]; $('.res').hidden = true; chips(); render(); } };
     CARDS.push(card); chips(); render(); examples();
   }
   function mount(el) { if (el.__skn || !TH[el.dataset.g]) return; el.__skn = 1; build(el, el.dataset.g); }
-  window.addEventListener('storage', function (e) { if (e.key === 'w14mine') { MEM = null; CARDS.forEach(function (c) { c.refresh(); }); } });
+  function sync13() { CARDS.forEach(function (c) { c.sync(); }); }
+  window.addEventListener('storage', function (e) { if (e.key === 'w14mine') { MEM = null; CARDS.forEach(function (c) { c.refresh(); }); } else if (e.key === null || /^(w13stack|w13combos|w14base|w14view)$/.test(e.key)) sync13(); });
+  window.addEventListener('focus', sync13); window.addEventListener('pageshow', sync13);
+  /* 玩法卡和換皮卡放在同一頁時，點完玩法積木馬上跟上 */
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.stk,.stkm')) { setTimeout(sync13, 0); setTimeout(sync13, 800); } }, true);
   function get(f) { return fetch(ROOT + f + '?v=' + VER).then(function (r) { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }); }
   function boot() {
     var st = document.createElement('style'); st.id = 'skn-css'; st.textContent = CSS; document.head.appendChild(st);
     var els = [].slice.call(document.querySelectorAll('.skn'));
     Promise.all([get('skin_data.json'), get('stack_data.json').catch(function () { return null; }), get('skin_examples.json').catch(function () { return []; })]).then(function (j) {
       D = j[0]; EX = Array.isArray(j[2]) ? j[2] : []; if (j[1] && j[1].games) Object.keys(j[1].games).forEach(function (k) { NAMES[k] = j[1].games[k].name; ONE[k] = j[1].games[k].oneLine || ''; });
+      W13 = j[1];
       els.forEach(function (e) { if (!NAMES[e.dataset.g] && e.dataset.name) NAMES[e.dataset.g] = e.dataset.name; });
       if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { mount(x.target); io.unobserve(x.target); } }); }, { rootMargin: '300px' }); els.forEach(function (e) { io.observe(e); }); }
       else els.forEach(mount);

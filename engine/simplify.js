@@ -34,8 +34,27 @@
       }
     });
   }
+  /* 12-02 11:4x 楊老師：以學習單玩法卡為主體。?embed=1 時只留遊戲本身，自動開始並套用改過的字（玩法卡內嵌用） */
+  var EMB = /[?&]embed=1/.test(location.search);
+  if (EMB) {
+    var es = document.createElement('style');
+    es.textContent = 'body{background:#fff!important}#root>*:not(.ezemb){display:none!important}#root .ezemb>*:not(.ezkeep){display:none!important}#root .ezemb{margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}#dj-online{display:none!important}';
+    document.head.appendChild(es);
+  }
+  var embDone = 0;
+  function embed() {
+    var root = document.getElementById('root'); if (!root || embDone > 2) return;
+    var start = [].filter.call(root.querySelectorAll('button'), function (b) { return /開始玩這款樣板/.test(b.textContent); })[0];
+    if (start && !embDone) { embDone = 1; start.click(); return; }
+    var f = root.querySelector('iframe'); if (!f) return;
+    var sec = f.closest('section') || f.parentNode, top = sec; while (top.parentNode && top.parentNode !== root) top = top.parentNode;
+    top.classList.add('ezemb'); var k = f; while (k.parentNode && k.parentNode !== top) k = k.parentNode; k.classList.add('ezkeep');
+    if (sec !== top) { sec.classList.add('ezkeep'); [].forEach.call(sec.children, function (c) { if (!c.contains(f)) c.style.display = 'none'; }); }
+    if (embDone === 1) { embDone = 2; var ap = function () { var a = [].filter.call(root.querySelectorAll('button'), function (b) { return /^套用到上面的遊戲/.test(b.textContent.trim()); })[0]; if (a) a.click(); setTimeout(function () { try { var d = f.contentDocument; var h = [].filter.call(d.querySelectorAll('button,a'), function (x) { return /回主畫面/.test(x.textContent) && x.offsetParent; })[0]; if (h && /載入成功/.test(d.body.innerText)) h.click(); } catch (e) {} }, 900); };
+      var tries = 0, tk = setInterval(function () { tries++; var ok = false; try { ok = f.contentDocument && f.contentDocument.readyState === 'complete' && (f.contentDocument.body.innerText || '').trim().length > 20; } catch (e) {} if (ok || tries > 20) { clearInterval(tk); if (ok) setTimeout(ap, 300); } }, 300); embDone = 3; }
+  }
   var busy = false;
-  function run() { if (busy) return; busy = true; requestAnimationFrame(function () { try { tidy(); } finally { busy = false; } }); }
+  function run() { if (busy) return; busy = true; requestAnimationFrame(function () { try { tidy(); if (EMB) embed(); } finally { busy = false; } }); }
   function go() { run(); var r = document.getElementById('root'); if (r) new MutationObserver(run).observe(r, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();

@@ -45,7 +45,7 @@
   function embed() {
     var root = document.getElementById('root'); if (!root || embDone > 2) return;
     var start = [].filter.call(root.querySelectorAll('button'), function (b) { return /開始玩這款樣板/.test(b.textContent); })[0];
-    if (start && !embDone) { embDone = 1; start.click(); return; }
+    if (start && !embDone) { embDone = 1; start.click(); setTimeout(function () { if (!root.querySelector('iframe')) { embDone = 0; run(); } }, 1200); return; }
     var f = root.querySelector('iframe'); if (!f) return;
     var sec = f.closest('section') || f.parentNode, top = sec; while (top.parentNode && top.parentNode !== root) top = top.parentNode;
     top.classList.add('ezemb'); var k = f; while (k.parentNode && k.parentNode !== top) k = k.parentNode; k.classList.add('ezkeep');

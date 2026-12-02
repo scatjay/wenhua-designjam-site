@@ -62,8 +62,11 @@
     var z = { t: '', m: '', b: '' }; L.forEach(function (b) { z[b.v.z || 'm'] += draw(b); });
     return '<div class="ov"><div class="z">' + z.t + '</div><div class="z">' + z.m + '</div><div class="z">' + z.b + '</div></div>';
   }
-  function tower(g, L) {
-    return '<div class="slab" style="--c:' + K.base + '">底：' + esc(g.name) + '</div>' + L.map(function (b) { return '<div class="slab" style="--c:' + (K[b.v.k] || K.rule) + '">＋ ' + esc(b.t) + '<small>' + esc(b.see) + '</small></div>'; }).join('');
+  function tower(g, L, id) {
+    var m = id ? mine(id) : {}, ch = g.slots.filter(function (s) { return s[2] && typeof m[s[2]] === 'string' && m[s[2]].trim() && m[s[2]] !== s[1]; });
+    var nm = (ch.filter(function (s) { return s[2] === 'title'; })[0] || null), base = nm ? m.title + '（原：' + g.name.split('・').pop() + '）' : g.name;
+    var ed = ch.length ? '<div class="slab edslab" style="--c:#6b4a1f">✏️ 你改的字（' + ch.length + ' 處）<small>' + ch.slice(0, 3).map(function (s) { var v = m[s[2]]; return esc(s[0]) + '→' + esc(v.length > 14 ? v.slice(0, 14) + '…' : v); }).join('；') + (ch.length > 3 ? '；還有 ' + (ch.length - 3) + ' 處' : '') + '</small></div>' : '';
+    return '<div class="slab" style="--c:' + K.base + '">底：' + esc(base) + '</div>' + ed + L.map(function (b) { return '<div class="slab" style="--c:' + (K[b.v.k] || K.rule) + '">＋ ' + esc(b.t) + '<small>' + esc(b.see) + '</small></div>'; }).join('');
   }
   function combo_log(id, L, how) { if (!L.length) return; try { var o = JSON.parse(localStorage.getItem('w13combos') || '{}'); var k = id + ':' + L.map(function (b) { return b.t; }).sort().join('+'); o[k] = o[k] || {}; o[k][how] = (o[k][how] || 0) + 1; localStorage.setItem('w13combos', JSON.stringify(o)); } catch (e) {} }
   /* 12-02 11:27 楊老師：編輯器的改動暗中帶進學習單指令，學生看不到過程、容易混淆 ⇒ 兩邊各自獨立，學習單只放積木 */
@@ -81,15 +84,15 @@
       var v = typeof m[sl[2]] === 'string' ? m[sl[2]] : '', long = sl[1].length > 24;
       td[1].innerHTML = long ? '<textarea class="jin" rows="3" data-k="' + esc(sl[2]) + '" data-d="' + esc(sl[1]) + '" placeholder="' + esc(sl[1]) + '">' + esc(v) + '</textarea>' : '<input class="jin" data-k="' + esc(sl[2]) + '" data-d="' + esc(sl[1]) + '" placeholder="' + esc(sl[1]) + '" value="' + esc(v) + '">';
     });
-    var dt = t.closest('details'); if (dt) { var sm = dt.querySelector('summary'); if (sm && sm.textContent.indexOf('✏️') < 0) sm.textContent = '✏️ ' + sm.textContent + '（選做，改了會寫進上面的指令卡）'; var nt = dt.querySelector('p.note'); if (nt) nt.textContent = '改了會即時寫進上面這一款的指令卡；按「▶ 用你改的字試玩」可以在這裡直接玩到（積木的新玩法還是要貼到 AI Studio 才會出現）。'; }
+    var dt = t.closest('details'); if (dt) { var sm = dt.querySelector('summary'); if (sm && sm.textContent.indexOf('✏️') < 0) sm.textContent = '✏️ ' + sm.textContent + '（選做，改了上方積木卡會跟著變）'; var nt = dt.querySelector('p.note'); if (nt) nt.textContent = '改了會即時出現在上方積木卡：積木塔、指令卡、試玩畫面都會跟著變（積木的新玩法還是要貼到 AI Studio 才會出現）。'; }
     var tm = 0;
     t.addEventListener('input', function (e) { var x = e.target; if (!x.classList || !x.classList.contains('jin')) return; setMine(id, x.dataset.k, x.value, x.dataset.d); redraw(); clearTimeout(tm); tm = setTimeout(function () { var f = c.querySelector('.playin iframe'); if (f) f.src = f.src.replace(/&t=\d+|$/, '&t=' + Date.now()); }, 1500); });
     var gl = c.querySelector('p.glinks a[href*="engine/#"]');
     if (gl && !c.querySelector('.playbtn')) {
       var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'playbtn'; bt.textContent = '▶ 用你改的字試玩（在這裡直接玩）';
       var box = document.createElement('div'); box.className = 'playin'; box.hidden = true;
-      bt.onclick = function () { if (box.hidden) { box.innerHTML = '<p class="pn">這是原版遊戲＋你在表格改的字；積木的新玩法要貼到 AI Studio 才會出現。改了表格，這裡會自動重新載入。</p><iframe title="試玩" src="' + SITE + 'engine/?embed=1&t=' + Date.now() + '#' + id + '"></iframe>'; box.hidden = false; bt.textContent = '收起試玩'; } else { box.hidden = true; box.innerHTML = ''; bt.textContent = '▶ 用你改的字試玩（在這裡直接玩）'; } };
-      gl.parentNode.insertBefore(bt, gl); gl.parentNode.parentNode.insertBefore(box, gl.parentNode.nextSibling);
+      bt.onclick = function () { if (box.hidden) { box.scrollIntoView && setTimeout(function () { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); box.innerHTML = '<p class="pn">這是原版遊戲＋你在下面表格改的字；積木的新玩法要貼到 AI Studio 才會出現。改了表格，這裡會自動重新載入。</p><iframe title="試玩" src="' + SITE + 'engine/?embed=1&t=' + Date.now() + '#' + id + '"></iframe>'; box.hidden = false; bt.textContent = '收起試玩'; } else { box.hidden = true; box.innerHTML = ''; bt.textContent = '▶ 用你改的字試玩（在這裡直接玩）'; } };
+      var xg = el.querySelector('.xg'); if (xg) xg.parentNode.insertBefore(bt, xg.nextSibling); else el.appendChild(bt); el.insertBefore(box, el.firstChild);
       gl.parentNode.removeChild(gl);   /* 12-02 11:45 楊老師：不再開新分頁去編輯器 */
     }
   }
@@ -111,10 +114,10 @@
   function mark(id, L, lv) { var m = mx(), ch = 0; m[id] = m[id] || {}; L.forEach(function (b) { if ((m[id][b.t] || 0) < lv) { m[id][b.t] = lv; ch = 1; } }); if (ch) { try { localStorage.setItem('w13mx', JSON.stringify(m)); } catch (e) {} drawM(); } }
   function drawM() {
     [].forEach.call(document.querySelectorAll('.stkm'), function (el) {
-      var m = mx(), ids = Object.keys(D.games), n = 0, tot = 0, open = el.querySelector('details') && el.querySelector('details').open, cap = el.__cap || '點一格看是哪一塊。';
+      var m = mx(), ids = Object.keys(D.games), n = 0, tot = 0, open = el.querySelector('details') && el.querySelector('details').open, cap = el.__cap || (document.getElementById('gsel') ? '點一格，就會切到那一款、幫你疊上那一塊。' : '點一格看是哪一塊。');
       var h = ids.map(function (id) { var g = D.games[id], A = all(id); return '<tr><th style="color:' + TH[id][0] + '">' + esc(g.name.split('・')[0]) + '</th>' + A.map(function (b, i) { var lv = (m[id] || {})[b.t] || 0, ex = g.ex && g.ex.indexOf(b.t) >= 0; tot++; if (lv) n++; return '<td' + (i === 3 ? ' class="sep"' : '') + '><button type="button" class="c' + lv + (ex ? ' ex' : '') + '" style="--c:' + TH[id][0] + '" data-g="' + id + '" data-i="' + i + '" aria-label="' + esc(g.name + '＋' + b.t) + (lv === 2 ? '，複製過指令' : lv ? '，疊過' : '，還沒試') + '"></button></td>'; }).join('') + '</tr>'; }).join('');
       el.innerHTML = '<details' + (open ? ' open' : '') + '><summary>我試過的玩法　<b>' + n + '</b>／' + tot + '</summary><div class="mw"><table><thead><tr><td></td><td colspan="3">專用</td>' + D.general.map(function (b, i) { return '<td class="vt' + (i ? '' : ' sep') + '"><span>' + esc(b.t) + '</span></td>'; }).join('') + '</tr></thead><tbody>' + h + '</tbody></table></div><p class="cap">' + cap + '</p><p class="lg"><i class="c1"></i> 疊過　<i class="c2"></i> 複製過指令　<i class="ex"></i> 有 AI Studio 範例。只記在這台裝置。</p></details>';
-      if (!el.__on) { el.__on = 1; el.addEventListener('click', function (e) { var b = e.target.closest('button[data-g]'); if (!b) return; var id = b.dataset.g, x = all(id)[+b.dataset.i], g = D.games[id]; el.__cap = '<b>' + esc(g.name) + '　＋　' + esc(x.t) + '</b>：' + esc(x.see) + '　<a href="' + ROOT + '#' + id + '">去試這一塊</a>'; el.querySelector('.cap').innerHTML = el.__cap; }); }
+      if (!el.__on) { el.__on = 1; el.addEventListener('click', function (e) { var b = e.target.closest('button[data-g]'); if (!b) return; var id = b.dataset.g, x = all(id)[+b.dataset.i], g = D.games[id]; var gs = document.getElementById('gsel'); if (gs) { gs.value = id; gs.dispatchEvent(new Event('change', { bubbles: true })); setTimeout(function () { var cd = document.querySelector('#gc-' + id + ' .stk'); if (!cd) return; var cb = [].filter.call(cd.querySelectorAll('.chips2 button'), function (q) { return q.textContent.trim() === x.t; })[0]; if (cb && cb.getAttribute('aria-pressed') !== 'true') cb.click(); cd.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 600); return; } el.__cap = '<b>' + esc(g.name) + '　＋　' + esc(x.t) + '</b>：' + esc(x.see) + '　<a href="' + ROOT + '#' + id + '">去試這一塊</a>'; el.querySelector('.cap').innerHTML = el.__cap; }); }
     });
   }
   /* 12-02 楊老師：鼓勵跨款探索。只用本機紀錄（w13combos），挑一款還沒試過的建議切過去 */
@@ -141,19 +144,20 @@
   }
   function paint(el, id, L, last) {
     var g = D.games[id], ov = el.querySelector('.ovbox'), tw = el.querySelector('.tower');
-    ov.innerHTML = phone(g, L); tw.innerHTML = tower(g, L);
+    ov.innerHTML = phone(g, L); tw.innerHTML = tower(g, L, id);
     /* 只讓最後一塊有落下動畫 */
     [].forEach.call(tw.children, function (x, i) { if (i < tw.children.length - 1) x.style.animation = 'none'; });
   }
   /* 學習單版 */
+  function placeMap() { var m = document.querySelector('.stkm'), gs = document.getElementById('gsel'); if (!m || !gs || m.__placed) return; m.__placed = 1; var host = document.getElementById('gcards') || gs.nextSibling; gs.parentNode.insertBefore(m, host && host.parentNode === gs.parentNode ? host : gs.nextSibling); drawM(); }
   function mount(el) {
-    if (el.__stk || !D.games[el.dataset.g]) return; el.__stk = 1; build(el, el.dataset.g);
+    if (el.__stk || !D.games[el.dataset.g]) return; el.__stk = 1; build(el, el.dataset.g); placeMap();
   }
   function build(el, id) {
     var P = [], ex = D.games[id].ex, A = all(id);
     if (ex) P = A.filter(function (b) { return ex.indexOf(b.t) >= 0; }); else P = [A[0], A[3]];
     el.className = 'stk stkp'; theme(el, id);
-    el.innerHTML = shell(id, '<p>點積木看示意（最多 3 塊，再點一次取消）；要真的玩到，照上面 3 步貼到 AI Studio。</p><button type="button" class="dice">🎲 骰一組玩法（隨機 2 塊）</button><p class="xg"></p><div class="chips2">' + A.map(function (b, i) { return '<button type="button" data-i="' + i + '" style="--c:' + (K[b.v.k] || K.rule) + '">' + esc(b.t) + '</button>'; }).join('') + '</div>' + (hasTable(el) ? '<p class="edhint">✏️ 想改遊戲裡的字（選做）：在這一款下面「你可以改這幾格」的表格直接改，改了會即時寫進這張指令卡。</p>' : edPanel(id)));
+    el.innerHTML = shell(id, '<p>點積木看示意（最多 3 塊，再點一次取消）；要真的玩到，照上面 3 步貼到 AI Studio。</p><button type="button" class="dice">🎲 骰一組玩法（隨機 2 塊）</button><p class="xg"></p><div class="chips2">' + A.map(function (b, i) { return '<button type="button" data-i="' + i + '" style="--c:' + (K[b.v.k] || K.rule) + '">' + esc(b.t) + '</button>'; }).join('') + '</div>' + (hasTable(el) ? '<p class="edhint">✏️ 想改遊戲裡的字（選做）：在下面「你可以改這幾格」的表格改，改的字會出現在這裡的積木塔、指令卡和試玩畫面。</p>' : edPanel(id)));
     var acts = el.querySelector('.acts'); acts.innerHTML = '<a href="' + ROOT + (document.documentElement.lang === 'id' || /gd_/.test(location.pathname) ? '?lang=id' : '') + '#' + id + '">到編輯器改內容</a>' + exLink(id);
     function r() { [].forEach.call(el.querySelectorAll('.chips2 button'), function (x) { x.setAttribute('aria-pressed', P.indexOf(A[+x.dataset.i]) >= 0 ? 'true' : 'false'); }); paint(el, id, P); el.querySelector('.cmd pre').textContent = combo(D.games[id], P, id); el.querySelector('.nb').textContent = '疊了 ' + P.length + ' 塊' + (nMine(id) ? '・你改了 ' + nMine(id) + ' 處字' : ''); xgame(el, id); }
     window.addEventListener('focus', function () { if (el.querySelector('.cmd pre')) r(); });
@@ -188,7 +192,7 @@
     var key = id + L.map(function (b) { return b.t; }).join('|'); if (key === lastKey) return; lastKey = key; if (L.length) mark(id, L, 1); if (el.__ex) sw(el, id, el.querySelector('.sw')); paint(el, id, L);
   }
   function boot() {
-    var st = document.createElement('style'); st.textContent = CSS + 'table.jt .jin{width:100%;min-width:9em;box-sizing:border-box;padding:6px 8px;border:1px solid #b9a27a;border-radius:8px;font:14px/1.45 system-ui,sans-serif;color:#23201b;background:#fffefa}table.jt .jin::placeholder{color:#6f6250}table.jt .jin:focus{outline:2px solid #1a56db;background:#fff}.playbtn{display:inline-block;margin:0 10px 6px 0;padding:10px 14px;border-radius:12px;border:0;background:#1a56db;color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer}.playbtn:hover{background:#1442a8}a.advl{font-size:13px;color:#3d4a66}.playin{margin:6px 0 12px}.playin .pn{font-size:13px;color:#3d2a12;margin:0 0 6px}.playin iframe{display:block;width:100%;height:680px;max-height:85vh;border:1px solid #d8c7a6;border-radius:12px;background:#fff}'; document.head.appendChild(st);
+    var st = document.createElement('style'); st.textContent = CSS + 'table.jt .jin{width:100%;min-width:9em;box-sizing:border-box;padding:6px 8px;border:1px solid #b9a27a;border-radius:8px;font:14px/1.45 system-ui,sans-serif;color:#23201b;background:#fffefa}table.jt .jin::placeholder{color:#6f6250}table.jt .jin:focus{outline:2px solid #1a56db;background:#fff}.playbtn{display:inline-block;margin:0 10px 6px 0;padding:10px 14px;border-radius:12px;border:0;background:#1a56db;color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer}.playbtn:hover{background:#1442a8}a.advl{font-size:13px;color:#3d4a66}.playin{grid-column:1/-1;margin:0 0 4px}.stkp .playbtn{display:block;width:100%;margin:0 0 8px}.playin .pn{font-size:13px;color:#3d2a12;margin:0 0 6px}.playin iframe{display:block;width:100%;height:680px;max-height:85vh;border:1px solid #d8c7a6;border-radius:12px;background:#fff}'; document.head.appendChild(st);
     fetch(ROOT + 'stack_data.json?v=' + (ME.split('v=')[1] || '1')).then(function (r) { return r.json(); }).then(function (j) {
       D = j;
       drawM();

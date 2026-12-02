@@ -1,8 +1,8 @@
-/* W12、W14–W16 成就（通用版，依頁面週次；12-02 楊老師：這幾週學習單也要設成就系統，鼓勵多投入）。
+/* W11、W12、W14–W16 成就（通用版，依頁面週次；12-02 楊老師：這幾週學習單也要設成就系統，鼓勵多投入）。
    只讀這台裝置已有的紀錄：編輯器（wh-engine-v1／versions／blocks）、玩法矩陣（w13mx）、助教（talk_*、ct_code_W13）。不上傳、不計分。 */
 (function () {
-  var U = ((location.pathname.match(/w1([24-6])\.html/) || [])[1]) ? 'W1' + location.pathname.match(/w1([24-6])\.html/)[1] : null; if (!U) return;
-  var WN = { W12: 'Claude 自動企劃與介面編輯', W14: '換皮積木', W15: '遊戲美術與出處整理', W16: 'AI Studio 遊戲成品發表' }[U];
+  var U = ((location.pathname.match(/w1([1246]|5)\.html/) || [])[1]) ? 'W1' + location.pathname.match(/w1([1246]|5)\.html/)[1] : null; if (!U) return;
+  var WN = { W11: 'Figma 單頁企劃', W12: 'Claude 自動企劃與介面編輯', W14: '換皮積木', W15: '遊戲美術與出處整理', W16: 'AI Studio 遊戲成品發表' }[U];
   var ID = false; /* 12-02 19:33：印尼文只跟著語言切換（body.show-id），不看檔名 */
   function J(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
   function talks(unit) {
@@ -33,7 +33,16 @@
     ['combo', '🔀', '組合實驗家', '在 W13 試過 5 種不同的積木組合', function (s) { return s.nC >= 5; }],
     ['map', '🗺️', '玩法探險家', '試過的玩法格達 10 格', function (s) { return s.cells >= 10; }]
   ];
-  var IDN = { '這週聊滿三輪': '3 putaran minggu ini', '這週結果卡': 'Kartu hasil minggu ini', '三週都有聊': 'Chat 3 minggu', '五週都有聊': 'Chat 5 minggu', '兩張結果卡': '2 kartu hasil', '四張結果卡': '4 kartu hasil', '改成我的字': 'Teks milikku', '帶著自己的版本': 'Punya versi sendiri', '三款都玩過': 'Main 3 game',  '動手改': 'Mulai ubah', '六格改造': 'Ubah 6 kotak', '三款嚐鮮': 'Coba 3 game', '存了一版': 'Simpan 1 versi', '版本收藏家': 'Kolektor versi', '積木盒': 'Kotak balok', '疊疊樂': 'Tumpuk 3 balok', '玩法探險家': 'Penjelajah 10', '玩法地圖師': 'Pemeta 30', '帶走指令': 'Salin perintah', '聊滿三輪': '3 putaran chat', '拿到結果卡': 'Dapat kartu hasil', '一路走來': 'Konsisten' };
+  /* W11（12-02 19:37 楊老師）：只放這一頁真的做得到的徽章。依據：問卷 survey_W11_done、Figma 檔按鈕的 lk:<網址>（copy_mark.js）、助教 talk_*_W11／ct_code_W11。 */
+  function figs() { var n = 0; [].forEach.call(document.querySelectorAll('a.exlink[data-slot="figma"]'), function (a) { try { if (localStorage.getItem('lk:' + a.href)) n++; } catch (e) {} }); return n; }
+  if (U === 'W11') A = [
+    ['svy', '📝', '問卷完成卡', '問卷填完（或選不填），拿到完成卡', function () { return !!localStorage.getItem('survey_W11_done'); }],
+    ['fig1', '🎨', '打開 Figma 檔', '按過任一樣板的「Figma 檔」', function () { return figs() >= 1; }],
+    ['fig3', '🧩', '看過三份 Figma 檔', '按過 3 份不同的「Figma 檔」', function () { return figs() >= 3; }],
+    ['talk1', '👋', '跟助教聊一輪', '和這週的助教聊了 1 輪', function (s) { return s.tu >= 1; }],
+    A[0], A[1]
+  ];
+  var IDN = { '問卷完成卡': 'Kuesioner', '打開 Figma 檔': '🎨 File Figma', '看過三份 Figma 檔': '3 File Figma', '跟助教聊一輪': '1 putaran chat', '這週聊滿三輪': '3 putaran minggu ini', '這週結果卡': 'Kartu hasil minggu ini', '三週都有聊': 'Chat 3 minggu', '五週都有聊': 'Chat 5 minggu', '兩張結果卡': '2 kartu hasil', '四張結果卡': '4 kartu hasil', '改成我的字': 'Teks milikku', '帶著自己的版本': 'Punya versi sendiri', '三款都玩過': 'Main 3 game',  '動手改': 'Mulai ubah', '六格改造': 'Ubah 6 kotak', '三款嚐鮮': 'Coba 3 game', '存了一版': 'Simpan 1 versi', '版本收藏家': 'Kolektor versi', '積木盒': 'Kotak balok', '疊疊樂': 'Tumpuk 3 balok', '玩法探險家': 'Penjelajah 10', '玩法地圖師': 'Pemeta 30', '帶走指令': 'Salin perintah', '聊滿三輪': '3 putaran chat', '拿到結果卡': 'Dapat kartu hasil', '一路走來': 'Konsisten' };
   /* W14 換皮：W13 玩法卡專屬徽章（改成我的字、組合實驗家、玩法探險家）不顯示 */
   if (U === 'W14') A = A.filter(function (a) { return ['ver', 'combo', 'map'].indexOf(a[0]) < 0; });
   var css = '#achW13{border:2px solid #c9893a;border-radius:14px;background:linear-gradient(180deg,#fff8ea,#fffdf7);padding:12px 14px;margin:14px 0}#achW13 h3{margin:0 0 4px;font-size:17px;color:#7a4a12}#achW13 .bar{height:10px;border-radius:5px;background:#f0e2c8;overflow:hidden;margin:6px 0 10px}#achW13 .bar i{display:block;height:100%;background:linear-gradient(90deg,#e0a23a,#c9622e)}'
@@ -49,7 +58,7 @@
     var s = state(), sn = seen(), got = 0, fresh = [];
     var h = A.map(function (a) { var on = false; try { on = !!a[4](s); } catch (e) {} if (on) { got++; if (!sn[a[0]]) { fresh.push(a); sn[a[0]] = 1; } }
       return '<div class="b' + (on ? '' : ' off') + '"><span class="i">' + a[1] + '</span><b>' + a[2] + (ID ? ' <small>' + (IDN[a[2]] || '') + '</small>' : '') + '</b><span>' + a[3] + '</span></div>'; }).join('');
-    box.innerHTML = '<h3>🏆 ' + U + ' ' + WN + '・我的成就 ' + got + '／' + A.length + (ID ? ' <small>Pencapaianku</small>' : '') + '</h3><div class="bar"><i style="width:' + (100 * got / A.length).toFixed(0) + '%"></i></div><div class="g">' + h + '</div><div class="note">成就只記在你這台裝置，不算分數；多玩、多改、多疊、多聊就會亮起來。' + (ID ? '<br>Pencapaian hanya tersimpan di perangkatmu, tidak dinilai.' : '') + '</div>';
+    box.innerHTML = '<h3>🏆 ' + U + ' ' + WN + '・我的成就 ' + got + '／' + A.length + (ID ? ' <small>Pencapaianku</small>' : '') + '</h3><div class="bar"><i style="width:' + (100 * got / A.length).toFixed(0) + '%"></i></div><div class="g">' + h + '</div><div class="note">成就只記在你這台裝置，不算分數；' + (U === 'W11' ? '填問卷、看範本、和助教聊就會亮起來。' : '多玩、多改、多疊、多聊就會亮起來。') + (ID ? '<br>Pencapaian hanya tersimpan di perangkatmu, tidak dinilai.' : '') + '</div>';
     if (fresh.length) { try { localStorage.setItem('ach_' + U + '_seen', JSON.stringify(sn)); } catch (e) {} if (!first) toast('🏆 解鎖成就：' + fresh.map(function (a) { return a[2]; }).join('、')); }
     first = false;
   }

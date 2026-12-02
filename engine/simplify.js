@@ -6,17 +6,17 @@
   var st = document.createElement('style');
   st.textContent = '#root section.box.hot,#root details.blk{display:none!important}#root .ezhide{display:none!important}'
     + '#root:not(.ez-adv) .mixbox,#root:not(.ez-adv) details.ezadv{display:none!important}'
-    + '.ezbtn{display:block;margin:10px 0 0;padding:8px 12px;border:1px dashed #b9a98c;border-radius:10px;background:#fffaf0;color:#5a4a33;font:600 13.5px system-ui,sans-serif;cursor:pointer;width:100%;text-align:left}'
+    + '#root .ezbtn,#root .ezbtn:hover{display:block;margin:10px 0 0;padding:8px 12px;border:1px dashed #b9a98c!important;border-radius:10px;background:#fffaf0!important;color:#4a3a23!important;font:600 13.5px system-ui,sans-serif;cursor:pointer;width:100%;text-align:left}'
     + '.ezgo{display:block;margin:10px 0 0;padding:14px 16px;border-radius:12px;background:#1a56db;color:#fff!important;text-decoration:none;font:700 16px system-ui,sans-serif;box-shadow:0 0 0 3px #fff,0 0 0 6px #1a56db;line-height:1.4}.ezgo span{display:block;font-weight:400;font-size:12.5px;opacity:.92}'
     + '.eznote{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#eef6ff;border:1px solid #9cc0ea;color:#1d3f66;font-size:13.5px;line-height:1.5}';
   document.head.appendChild(st);
   function txt(e) { return (e.textContent || '').replace(/\s+/g, ''); }
   function tidy() {
     var root = document.getElementById('root'); if (!root) return;
-    [].forEach.call(root.querySelectorAll('button'), function (b) { var t = txt(b); if (/^複製給AIStudio的指令/.test(t) || t === '收') b.classList.add('ezhide'); });
+    [].forEach.call(root.querySelectorAll('button'), function (b) { var t = txt(b); if (/^複製給AIStudio的指令/.test(t) || /^複製我的版本連結/.test(t) || t === '收') b.classList.add('ezhide'); });
     [].forEach.call(root.querySelectorAll('section.box'), function (s) {
       var h = s.querySelector('h2,h3,b,strong'), t = txt(s);
-      if (/^4帶走你的版本/.test(t)) {
+      if (/^4帶(走你的版本|回學習單)/.test(t)) {
         [].forEach.call(s.querySelectorAll('p,div,span,small'), function (p) { if (p.children.length < 2 && /AIStudio的指令/.test(txt(p)) && !p.querySelector('button')) p.classList.add('ezhide'); });
         if (!s.querySelector('.ezgo')) {
           var e = NaN; try { e = parseInt(localStorage.getItem('designjam_env') || '', 10); } catch (x) {}
@@ -26,7 +26,7 @@
           s.appendChild(a);
         }
       }
-      if (/^3存版本/.test(t)) {
+      if (/^3存(版本|起來)/.test(t)) {
         [].forEach.call(s.querySelectorAll('details'), function (d) { if (/匯出/.test(txt(d.querySelector('summary') || d))) d.classList.add('ezadv'); });
         if (!s.querySelector('.ezbtn') && (s.querySelector('.mixbox') || s.querySelector('details.ezadv'))) {
           var b = document.createElement('button'); b.type = 'button'; b.className = 'ezbtn';

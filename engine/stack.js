@@ -122,7 +122,7 @@
     el.addEventListener('click', function (e) {
       var q = e.target.closest('.sw'); if (q) { sw(el, id, q); return; }
       var b = e.target.closest('.chips2 button'); if (b) { if (el.__ex) sw(el, id, el.querySelector('.sw')); var x = A[+b.dataset.i], k = P.indexOf(x); if (k >= 0) P.splice(k, 1); else { if (P.length >= 3) P.shift(); P.push(x); mark(id, [x], 1); } r(); return; }
-      var dz = e.target.closest('.dice'); if (dz) { var pool = A.slice(), pick = []; while (pick.length < 2 && pool.length) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); P.length = 0; pick.forEach(function (x) { P.push(x); }); mark(id, P, 1); combo_log(id, P, 'dice'); r(); return; }
+      var dz = e.target.closest('.dice'); if (dz) { var own = D.games[id].blocks.slice(), pick = []; if (own.length) pick.push(own.splice(Math.floor(Math.random() * own.length), 1)[0]); var pool = own.concat(D.general); while (pick.length < 2 && pool.length) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); /* 12-02：至少一塊是這一款自己的積木，避免骰到不合這款的組合 */ P.length = 0; pick.forEach(function (x) { P.push(x); }); mark(id, P, 1); combo_log(id, P, 'dice'); r(); return; }
       var c = e.target.closest('.cp'); if (c) { mark(id, P, 2); combo_log(id, P, 'copy'); var t = combo(D.games[id], P, id); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { c.textContent = '已複製，貼到 AI Studio'; }, function () { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); c.textContent = '已複製，貼到 AI Studio'; } catch (e) { c.textContent = '請到編輯器複製'; } a.remove(); }); setTimeout(function () { c.textContent = '複製這一疊的指令'; }, 2200); }
     });
     r();

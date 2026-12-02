@@ -212,6 +212,7 @@
           else if (/只複製這一塊/.test(tx)) mark(id, pick([b.closest('.bcard').querySelector('b').textContent]), 2);
         }, true);
         engine(); new MutationObserver(function () { if (!engine.q) { engine.q = 1; setTimeout(function () { engine.q = 0; engine(); }, 60); } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); return; }
+      placeMap();   /* 一進頁面就把「我試過的玩法」放到選單下方 */
       var els = document.querySelectorAll('.stk');
       if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { mount(e.target); io.unobserve(e.target); } }); }, { rootMargin: '300px' }); [].forEach.call(els, function (e) { io.observe(e); }); }
       else [].forEach.call(els, mount);

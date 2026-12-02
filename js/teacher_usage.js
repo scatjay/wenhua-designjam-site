@@ -4,7 +4,7 @@
 (function () {
   var FBB = 'https://gen-lang-client-0929530380-default-rtdb.asia-southeast1.firebasedatabase.app';
   var NM = { '47602': '文化遊戲松', '46582': '遊戲設計學' };
-  var WK = { W11: 'Figma 單頁企劃', W12: 'Claude 自動企劃與介面編輯', W13: '遊戲玩法積木編輯器', W14: '遊戲換皮積木', W15: '遊戲美術與出處整理', W16: 'AI Studio 遊戲成品發表' };
+  var WK = { W11: 'Figma 單頁企劃', W12: 'Claude 自動企劃與介面編輯', W13: '遊戲玩法積木編輯器', W14: '遊戲換皮', W15: '遊戲美術與出處整理', W16: 'AI Studio 遊戲成品發表' };
   var WD = '日一二三四五六', SEL = { c: '47602', open: false };
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
   function load() {

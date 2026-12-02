@@ -1,8 +1,8 @@
-/* W14–W16 成就（通用版，依頁面週次；12-02 楊老師：這幾週學習單也要設成就系統，鼓勵多投入）。
+/* W12、W14–W16 成就（通用版，依頁面週次；12-02 楊老師：這幾週學習單也要設成就系統，鼓勵多投入）。
    只讀這台裝置已有的紀錄：編輯器（wh-engine-v1／versions／blocks）、玩法矩陣（w13mx）、助教（talk_*、ct_code_W13）。不上傳、不計分。 */
 (function () {
-  var U = ((location.pathname.match(/w1([4-6])\.html/) || [])[1]) ? 'W1' + location.pathname.match(/w1([4-6])\.html/)[1] : null; if (!U) return;
-  var WN = { W14: 'Figma 遊戲換皮編輯器', W15: '遊戲美術與出處整理', W16: 'AI Studio 遊戲成品發表' }[U];
+  var U = ((location.pathname.match(/w1([24-6])\.html/) || [])[1]) ? 'W1' + location.pathname.match(/w1([24-6])\.html/)[1] : null; if (!U) return;
+  var WN = { W12: 'Claude 自動企劃與介面編輯', W14: 'Figma 遊戲換皮編輯器', W15: '遊戲美術與出處整理', W16: 'AI Studio 遊戲成品發表' }[U];
   var ID = /gd_/.test(location.pathname) || document.documentElement.lang === 'id';
   function J(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
   function talks(unit) {
@@ -29,11 +29,11 @@
     ['wk5', '🌟', '五週都有聊', '從 W11 起至少 5 週都和助教聊過', function (s) { return s.wk >= 5; }],
     ['cards2', '🎖️', '兩張結果卡', '累積 2 張助教結果卡', function (s) { return s.cards >= 2; }],
     ['cards4', '🏆', '四張結果卡', '累積 4 張助教結果卡', function (s) { return s.cards >= 4; }],
-    ['ver', '💾', '帶著自己的版本', '在編輯器存過自己的版本', function (s) { return s.nVer >= 1; }],
+    ['ver', '✏️', '改成我的字', '在 W13 玩法卡的表格改過遊戲裡的字', function (s) { return s.maxEdit >= 1; }],
     ['combo', '🔀', '組合實驗家', '在 W13 試過 5 種不同的積木組合', function (s) { return s.nC >= 5; }],
     ['map', '🗺️', '玩法探險家', '試過的玩法格達 10 格', function (s) { return s.cells >= 10; }]
   ];
-  var IDN = { '這週聊滿三輪': '3 putaran minggu ini', '這週結果卡': 'Kartu hasil minggu ini', '三週都有聊': 'Chat 3 minggu', '五週都有聊': 'Chat 5 minggu', '兩張結果卡': '2 kartu hasil', '四張結果卡': '4 kartu hasil', '帶著自己的版本': 'Punya versi sendiri', '三款都玩過': 'Main 3 game',  '動手改': 'Mulai ubah', '六格改造': 'Ubah 6 kotak', '三款嚐鮮': 'Coba 3 game', '存了一版': 'Simpan 1 versi', '版本收藏家': 'Kolektor versi', '積木盒': 'Kotak balok', '疊疊樂': 'Tumpuk 3 balok', '玩法探險家': 'Penjelajah 10', '玩法地圖師': 'Pemeta 30', '帶走指令': 'Salin perintah', '聊滿三輪': '3 putaran chat', '拿到結果卡': 'Dapat kartu hasil', '一路走來': 'Konsisten' };
+  var IDN = { '這週聊滿三輪': '3 putaran minggu ini', '這週結果卡': 'Kartu hasil minggu ini', '三週都有聊': 'Chat 3 minggu', '五週都有聊': 'Chat 5 minggu', '兩張結果卡': '2 kartu hasil', '四張結果卡': '4 kartu hasil', '改成我的字': 'Teks milikku', '帶著自己的版本': 'Punya versi sendiri', '三款都玩過': 'Main 3 game',  '動手改': 'Mulai ubah', '六格改造': 'Ubah 6 kotak', '三款嚐鮮': 'Coba 3 game', '存了一版': 'Simpan 1 versi', '版本收藏家': 'Kolektor versi', '積木盒': 'Kotak balok', '疊疊樂': 'Tumpuk 3 balok', '玩法探險家': 'Penjelajah 10', '玩法地圖師': 'Pemeta 30', '帶走指令': 'Salin perintah', '聊滿三輪': '3 putaran chat', '拿到結果卡': 'Dapat kartu hasil', '一路走來': 'Konsisten' };
   var css = '#achW13{border:2px solid #c9893a;border-radius:14px;background:linear-gradient(180deg,#fff8ea,#fffdf7);padding:12px 14px;margin:14px 0}#achW13 h3{margin:0 0 4px;font-size:17px;color:#7a4a12}#achW13 .bar{height:10px;border-radius:5px;background:#f0e2c8;overflow:hidden;margin:6px 0 10px}#achW13 .bar i{display:block;height:100%;background:linear-gradient(90deg,#e0a23a,#c9622e)}'
     + '#achW13 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}#achW13 .b{border:1px solid #e6d3b0;border-radius:10px;padding:7px 8px;background:#fff;min-width:0}#achW13 .b.off{opacity:.45;filter:grayscale(1)}#achW13 .b b{display:block;font-size:14px}#achW13 .b span{display:block;font-size:12px;color:#6b5a44;line-height:1.35}#achW13 .b .i{font-size:20px}#achW13 .note{font-size:12px;color:#7a6a52;margin-top:8px}'
     + '#achToast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9999;background:#7a4a12;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw;text-align:center}';

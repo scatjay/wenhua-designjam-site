@@ -20,7 +20,7 @@
         [].forEach.call(s.querySelectorAll('p.sub'), function (p) { p.classList.add('ezhide'); });
         if (!s.querySelector('.ezgo')) {
           var a = document.createElement('p'); a.className = 'ezgo eznote2';
-          a.innerHTML = '按上面的按鈕，會複製這一款的規則和<b>你改過的字</b>；貼到 AI Studio，就會做出用你的字的遊戲。這一步是選做，跟學習單玩法卡的積木指令是兩件分開的事。';
+          a.innerHTML = '按上面的按鈕，會複製這一款的規則和<b>你改過的字</b>；貼到 AI Studio，就會做出用你的字的遊戲。這一步是選做；學習單玩法卡裡的「✏️ 改遊戲裡的字」也可以直接改，兩邊改的是同一份（同一台電腦、同一個瀏覽器）。';
           s.appendChild(a);
         }
       }

@@ -1,7 +1,7 @@
 /* W13 成就（12-02 楊老師：這幾週學習單也要設成就系統，鼓勵多投入）。
    只讀這台裝置已有的紀錄：編輯器（wh-engine-v1／versions／blocks）、玩法矩陣（w13mx）、助教（talk_*、ct_code_W13）。不上傳、不計分。 */
 (function () {
-  var ID = /gd_/.test(location.pathname) || document.documentElement.lang === 'id';
+  var ID = false; /* 12-02 19:33：印尼文只跟著語言切換（body.show-id），不看檔名 */
   function J(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
   function talks(unit) {
     var r = 0, any = 0;
@@ -43,6 +43,7 @@
   function toast(t) { var d = document.createElement('div'); d.id = 'achToast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3200); }
   var box, first = true;
   function draw() {
+    ID = !!(document.body && document.body.classList.contains('show-id'));
     if (!box) return;
     var s = state(), sn = seen(), got = 0, fresh = [];
     var h = A.map(function (a) { var on = false; try { on = !!a[4](s); } catch (e) {} if (on) { got++; if (!sn[a[0]]) { fresh.push(a); sn[a[0]] = 1; } }

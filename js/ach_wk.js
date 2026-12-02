@@ -3,7 +3,7 @@
 (function () {
   var U = ((location.pathname.match(/w1([24-6])\.html/) || [])[1]) ? 'W1' + location.pathname.match(/w1([24-6])\.html/)[1] : null; if (!U) return;
   var WN = { W12: 'Claude 自動企劃與介面編輯', W14: '換皮積木', W15: '遊戲美術與出處整理', W16: 'AI Studio 遊戲成品發表' }[U];
-  var ID = /gd_/.test(location.pathname) || document.documentElement.lang === 'id';
+  var ID = false; /* 12-02 19:33：印尼文只跟著語言切換（body.show-id），不看檔名 */
   function J(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
   function talks(unit) {
     var r = 0, any = 0;
@@ -44,6 +44,7 @@
   function toast(t) { var d = document.createElement('div'); d.id = 'achToast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3200); }
   var box, first = true;
   function draw() {
+    ID = !!(document.body && document.body.classList.contains('show-id'));
     if (!box) return;
     var s = state(), sn = seen(), got = 0, fresh = [];
     var h = A.map(function (a) { var on = false; try { on = !!a[4](s); } catch (e) {} if (on) { got++; if (!sn[a[0]]) { fresh.push(a); sn[a[0]] = 1; } }

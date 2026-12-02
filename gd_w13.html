@@ -80,7 +80,7 @@ code{font:13.5px var(--mono);background:var(--surface2);padding:1px 6px;border-r
 <div aria-label="各週學習單" class="unitnav2" role="navigation"><a href="gd_w11.html">W11</a><a href="gd_w12.html">W12</a><a aria-current="page" class="on" href="gd_w13.html">W13</a><a href="gd_w14.html">W14</a><a href="gd_w15.html">W15</a><a href="gd_w16.html">W16</a><a class="hub" href="hub.html"><span class="zh">所有週次</span><span class="idn" lang="id">Semua Minggu</span></a></div>
 <p class="eyebrow"><span class="zh">遊戲設計學 · W13</span><span class="idn" lang="id">Desain Game · W13</span></p>
 <h1><span class="zh">玩法積木</span><span class="idn" lang="id">Blok cara bermain</span></h1><nav class="wkbar" aria-label="六週主線"><a href="gd_w11.html" title="Proposal Satu Halaman">單頁企劃</a><span class="ar">›</span><a href="gd_w12.html" title="Edit Antarmuka">介面編輯</a><span class="ar">›</span><a href="gd_w13.html" class="on" aria-current="page" title="Blok cara bermain">玩法積木</a><span class="ar">›</span><a href="gd_w14.html" title="Blok ganti tampilan">換皮積木</a><span class="ar">›</span><a href="gd_w15.html" title="Sumber Aset Seni">美術出處</a><span class="ar">›</span><a href="gd_w16.html" title="Presentasi Hasil Karya">成品發表</a></nav><p class="note nextwk"><span class="zh">下週：<a href="gd_w14.html">換皮積木</a>——帶著這週的 AI Studio 專案換一身外觀。</span><span class="idn" lang="id">Minggu depan: <a href="gd_w14.html">Blok ganti tampilan</a> — bawa proyek AI Studio minggu ini dan beri tampilan baru.</span></p>
-<p class="upd"><span class="zh">最後更新：<b>2026-12-02 15:53</b></span><span class="idn" lang="id">Pembaruan terakhir: <b>2026-12-02 15:53</b></span></p>
+<p class="upd"><span class="zh">最後更新：<b>2026-12-02 19:37</b></span><span class="idn" lang="id">Pembaruan terakhir: <b>2026-12-02 19:37</b></span></p>
 <p class="lede"><span class="zh">上上週用 Figma 寫好單頁企劃，上週請 Claude 編出介面；這週用玩法積木把玩法疊上去，下週再換上你的樣子。</span><span class="idn" lang="id">Dua minggu lalu buat proposal satu halaman dengan Figma, minggu lalu minta Claude susun antarmukanya; minggu ini tumpuk gameplay pakai editor blok, dan minggu depan ubah tampilannya sesuai gayamu.</span></p>
 <p class="lede"><b><span class="zh">盡量在課堂上做完；期限有兩週，回家可以補。</span><span class="idn" lang="id">Usahakan selesai di kelas; batas waktunya dua minggu, bisa dilanjutkan di rumah.</span></b>做到哪一階都可以交。
 <p class="lede"><span class="zh"><b>兩份作業的先後：</b>W12 的期限是 12/09；這一份從 12/02 開放、12/16 截止。兩份可以交替做，先把 W12 做完最穩。</span><span class="idn" lang="id"><b>Urutan dua tugas:</b> Batas waktu W12 adalah 12/09; tugas ini dibuka mulai 12/02 dan ditutup 12/16. Keduanya boleh dikerjakan bergantian, tetapi menyelesaikan W12 terlebih dahulu adalah yang paling aman.</span></p></p>
@@ -96,12 +96,13 @@ code{font:13.5px var(--mono);background:var(--surface2);padding:1px 6px;border-r
 <script>
 (function(){var $=function(i){return document.getElementById(i)};
 document.querySelectorAll('[data-copy]').forEach(function(b){b.onclick=function(){var t=$(b.getAttribute('data-copy')).textContent;
-function ok(){var o=b.textContent;b.textContent='✓';setTimeout(function(){b.textContent=o},1200)}
+function ok(){var o=b.innerHTML;b.textContent='✓';setTimeout(function(){b.innerHTML=o},1200)}
 function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(a)}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb();}});
 })();
 </script>
 <style>.langbar{display:none!important}body.show-id h2 .num{display:inline-flex;align-items:baseline;gap:.5em;line-height:1.4}body.show-id h2 .num .idn{display:inline;margin:0;font-size:inherit;color:inherit;font-weight:500}body.show-id h2 .coltgl{flex-wrap:wrap;align-items:baseline;gap:6px 10px}body.show-id h2 .coltgl>.zh,body.show-id h2 .coltgl>.idn{flex:1 1 100%;min-width:0;text-align:left}body.show-id h2>.zh,body.show-id h2>.idn{flex:1 1 100%;min-width:0}</style>
+<style id="zh-only">body:not(.show-id) .idn{display:none!important}</style>
 <script>window.DJ_PAGE_LANGS=['zh','id'];</script>
 <script>
 (function(){var $=function(i){return document.getElementById(i)};
@@ -113,7 +114,7 @@ try{localStorage.setItem('designjam_lang',document.body.classList.contains('show
 window.applyLang=function(k){var w=(k==='id');if(w===document.body.classList.contains('show-id'))return;setId(w);setTimeout(function(){location.reload()},60)};window.applyLang.langs=['zh','id'];
 $('langbtn').onclick=function(){setId(!document.body.classList.contains('show-id'));setTimeout(function(){location.reload()},60)};
 document.querySelectorAll('[data-copy]').forEach(function(b){b.onclick=function(){var t=$(b.getAttribute('data-copy')).textContent;
-function ok(){var o=b.textContent;b.textContent='✓';setTimeout(function(){b.textContent=o},1200)}
+function ok(){var o=b.innerHTML;b.textContent='✓';setTimeout(function(){b.innerHTML=o},1200)}
 function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(a)}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb();}});
 })();
@@ -126,7 +127,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
 <script src="js/talk_hints.js?v=202611181330"></script>
 <script src="js/talk_widget.js?v=202612021110"></script>
 <style>.demo-video{margin:10px 0}.demo-video .vt{font-weight:600;font-size:14px;margin:8px 0 4px}.demo-video video{display:block;width:100%;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--hair);background:#000}</style>
-<script>(function(){var sel=document.getElementById('gsel');if(!sel)return;function show(v){document.querySelectorAll('#gcards .gcard').forEach(function(c){c.hidden=(c.id!=='gc-'+v)});try{localStorage.setItem('w13_pick',v)}catch(e){}}sel.addEventListener('change',function(){show(sel.value)});document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gcopy]');if(!b)return;var el=document.getElementById(b.getAttribute('data-gcopy'));if(!el)return;var t=el.textContent;function ok(){var o=b.getAttribute('data-o')||b.textContent;b.setAttribute('data-o',o);b.textContent='✓ 已複製';setTimeout(function(){b.textContent=o},1400)}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(x){}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});try{var v=localStorage.getItem('w13_pick');if(v&&document.getElementById('gc-'+v)){sel.value=v;show(v)}}catch(e){}})();</script>
+<script>(function(){var sel=document.getElementById('gsel');if(!sel)return;function show(v){document.querySelectorAll('#gcards .gcard').forEach(function(c){c.hidden=(c.id!=='gc-'+v)});try{localStorage.setItem('w13_pick',v)}catch(e){}}sel.addEventListener('change',function(){show(sel.value)});document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gcopy]');if(!b)return;var el=document.getElementById(b.getAttribute('data-gcopy'));if(!el)return;var t=el.textContent;function ok(){var o=b.getAttribute('data-o')||b.innerHTML;b.setAttribute('data-o',o);b.textContent='✓ 已複製';setTimeout(function(){b.innerHTML=o},1400)}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(x){}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});try{var v=localStorage.getItem('w13_pick');if(v&&document.getElementById('gc-'+v)){sel.value=v;show(v)}}catch(e){}})();</script>
 <script src="js/collapse.js?v=202612012240"></script>
 <script>window.DJ_BIND_UNIT='w11';</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -141,6 +142,6 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
 <script src="js/copy_mark.js?v=202612011310"></script>
 <div class="stkm"></div>
 <script src="engine/stack.js?v=202612021600"></script>
-<script src="js/ach_w13.js?v=202612021445"></script>
+<script src="js/ach_w13.js?v=202612021945"></script>
 </body>
 </html>

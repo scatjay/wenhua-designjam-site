@@ -66,7 +66,8 @@
     return '<div class="slab" style="--c:' + K.base + '">底：' + esc(g.name) + '</div>' + L.map(function (b) { return '<div class="slab" style="--c:' + (K[b.v.k] || K.rule) + '">＋ ' + esc(b.t) + '<small>' + esc(b.see) + '</small></div>'; }).join('');
   }
   function combo_log(id, L, how) { if (!L.length) return; try { var o = JSON.parse(localStorage.getItem('w13combos') || '{}'); var k = id + ':' + L.map(function (b) { return b.t; }).sort().join('+'); o[k] = o[k] || {}; o[k][how] = (o[k][how] || 0) + 1; localStorage.setItem('w13combos', JSON.stringify(o)); } catch (e) {} }
-  function mine(id) { try { return (JSON.parse(localStorage.getItem('wh-engine-v1') || '{}') || {})[id] || {}; } catch (e) { return {}; } }
+  /* 12-02 11:27 楊老師：編輯器的改動暗中帶進學習單指令，學生看不到過程、容易混淆 ⇒ 兩邊各自獨立，學習單只放積木 */
+  function mine(id) { return {}; }
   function nMine(id) { var g = D.games[id], m = mine(id), n = 0; g.slots.forEach(function (s) { if (s[2] && typeof m[s[2]] === 'string' && m[s[2]].trim() && m[s[2]] !== s[1]) n++; }); return n; }
   function combo(g, L, id) {
     var m = id ? mine(id) : {};

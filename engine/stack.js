@@ -184,7 +184,7 @@
   var lastKey = '';
   function engine() {
     var gid = (location.hash || '').replace('#', '').split('~')[0]; if (!document.body.classList.contains('eng')) document.body.classList.add('eng');
-    var h1 = document.querySelector('.wrap h1'); if (h1 && h1.firstChild && h1.firstChild.nodeType === 3 && h1.firstChild.nodeValue === '文化遊戲工坊') { h1.firstChild.nodeValue = '遊戲玩法積木編輯器'; document.title = '遊戲玩法積木編輯器'; }
+    var h1 = document.querySelector('.wrap h1'); if (h1 && h1.firstChild && h1.firstChild.nodeType === 3 && h1.firstChild.nodeValue === '文化遊戲工坊') { h1.firstChild.nodeValue = '玩法積木'; document.title = '玩法積木'; }
     if (TH[gid]) theme(document.body, gid);
     else {
       if (document.body.__th) { document.body.__th = ''; document.body.style.background = ''; document.body.style.removeProperty('--g'); }

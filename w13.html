@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>W13 遊戲玩法積木編輯器 · 文化遊戲松</title>
+<title>W13 玩法積木 · 文化遊戲松</title>
 <link rel="stylesheet" href="css/sprint_deco.css?v=202611172130">
 <link rel="stylesheet" href="css/copy_mark.css?v=202612021040">
 <style id="wkbar-css">.wkbar{display:flex;align-items:center;gap:1px;margin:4px 0 10px;font-size:11px;line-height:1.2;overflow-x:auto;scrollbar-width:none}.wkbar::-webkit-scrollbar{display:none}.wkbar a{flex:1 1 0;min-width:fit-content;text-align:center;padding:4px 3px;border-radius:999px;border:1px solid var(--line,#cfc8bb);color:inherit;text-decoration:none;white-space:nowrap}.wkbar a.on{background:var(--accent,#2f6b3a);color:var(--bg,#fff);border-color:var(--accent,#2f6b3a);font-weight:700}.wkbar .ar{flex:0 0 auto;opacity:.5;font-size:9px}.gsteps .vb{display:inline-block;min-width:1.5em;margin-right:.3em;font-size:1.45em;font-weight:800;line-height:1.1;color:var(--accent,#2f6b3a);vertical-align:-.1em}</style>
@@ -77,9 +77,9 @@ code{font:13.5px var(--mono);background:var(--surface2);padding:1px 6px;border-r
 <div class="unitnav2" role="navigation" aria-label="各週學習單"><a href="unit1.html">第1週</a><a href="w2.html">第2週</a><a href="sf3k.html">第3週</a><a href="w4.html">第4–7週</a><a href="mid.html">第8–9週</a><a href="w11.html">W11</a><a href="w12.html">W12</a><a href="w13.html" class="on" aria-current="page">W13</a><a href="w14.html">W14</a><a href="w15.html">W15</a><a href="w16.html">W16</a><a class="hub" href="hub.html">所有週次</a></div>
 
 <p class="eyebrow">文化遊戲松實作 · W13</p>
-<h1>遊戲玩法積木編輯器</h1><nav class="wkbar" aria-label="六週主線"><a href="w11.html">單頁企劃</a><span class="ar">›</span><a href="w12.html">介面編輯</a><span class="ar">›</span><a href="w13.html" class="on" aria-current="page">玩法積木</a><span class="ar">›</span><a href="w14.html">遊戲換皮</a><span class="ar">›</span><a href="w15.html">美術出處</a><span class="ar">›</span><a href="w16.html">成品發表</a></nav><p class="note nextwk">下週：<a href="w14.html">遊戲換皮</a>——帶著這週的 AI Studio 專案換一身外觀。</p>
-<p class="upd">最後更新：<b>2026-12-02 15:43</b></p>
-<p class="lede">上上週用 Figma 寫好單頁企劃，上週請 Claude 編出介面；這週用積木編輯器把玩法疊上去，下週再換上你的樣子。</p>
+<h1>玩法積木</h1><nav class="wkbar" aria-label="六週主線"><a href="w11.html">單頁企劃</a><span class="ar">›</span><a href="w12.html">介面編輯</a><span class="ar">›</span><a href="w13.html" class="on" aria-current="page">玩法積木</a><span class="ar">›</span><a href="w14.html">換皮積木</a><span class="ar">›</span><a href="w15.html">美術出處</a><span class="ar">›</span><a href="w16.html">成品發表</a></nav><p class="note nextwk">下週：<a href="w14.html">換皮積木</a>——帶著這週的 AI Studio 專案換一身外觀。</p>
+<p class="upd">最後更新：<b>2026-12-02 15:46</b></p>
+<p class="lede">上上週用 Figma 寫好單頁企劃，上週請 Claude 編出介面；這週用玩法積木把玩法疊上去，下週再換上你的樣子。</p>
 <p class="lede"><b>今天課堂做完，期限不是讓你拖。</b>做到哪一階都可以交。</p>
 <div class="demo-video" id="mgw13b"><div class="vt">這週怎麼做、交什麼（選一款→疊積木→改字試玩→貼 AI Studio→交件）</div><video controls playsinline preload="none" poster="clips/mg_w13_engine.jpg?v=202612021225" src="clips/mg_w13_engine.mp4?v=202612021225"></video></div><div class="demo-video" id="mgw13c"><div class="vt">玩法卡怎麼用（改字、試玩、骰一組、換一款）</div><video controls playsinline preload="none" poster="clips/mg_w13_card.jpg?v=202612021445" src="clips/mg_w13_card.mp4?v=202612021445"></video></div><details class="tip"><summary>開始前先看（4 行：電腦、連結、等待、帳號）</summary><ul><li><b>建議用電腦做：</b>手機也能打開看，但疊積木和貼指令用電腦比較順。</li><li><b>作業連結：</b>交 AI Studio 的「Copy link」，不是網址列上的網址。</li><li><b>這週要用的帳號：</b>flipclass、Google 帳號（AI Studio）。</li></ul></details>
 <div class="qrbox"><div class="t">手機掃這裡，先看步驟（要在電腦上做）</div><div id="qrcanvas"></div></div>
@@ -119,7 +119,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
 <script>(function(){var h=document.getElementById("qrcanvas");if(!h)return;try{var q=qrcode(0,"M");q.addData("https://scatjay.github.io/wenhua-designjam-site/w13.html");q.make();h.innerHTML=q.createSvgTag({cellSize:4,margin:2});}catch(e){var b=h.closest(".qrbox");if(b)b.style.display="none";console.warn("QR 載入失敗",e)}})();</script>
 <script src="js/copy_mark.js?v=202612011310"></script>
 <div class="stkm"></div>
-<script src="engine/stack.js?v=202612021210"></script>
+<script src="engine/stack.js?v=202612021555"></script>
 <script src="js/ach_w13.js?v=202612021445"></script>
 </body>
 </html>

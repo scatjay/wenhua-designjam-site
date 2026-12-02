@@ -90,7 +90,7 @@
       var box = document.createElement('div'); box.className = 'playin'; box.hidden = true;
       bt.onclick = function () { if (box.hidden) { box.innerHTML = '<p class="pn">這是原版遊戲＋你在表格改的字；積木的新玩法要貼到 AI Studio 才會出現。改了表格，這裡會自動重新載入。</p><iframe title="試玩" src="' + SITE + 'engine/?embed=1&t=' + Date.now() + '#' + id + '"></iframe>'; box.hidden = false; bt.textContent = '收起試玩'; } else { box.hidden = true; box.innerHTML = ''; bt.textContent = '▶ 用你改的字試玩（在這裡直接玩）'; } };
       gl.parentNode.insertBefore(bt, gl); gl.parentNode.parentNode.insertBefore(box, gl.parentNode.nextSibling);
-      gl.textContent = '進階：存版本、混合（另開編輯器）'; gl.className = 'advl';
+      gl.parentNode.removeChild(gl);   /* 12-02 11:45 楊老師：不再開新分頁去編輯器 */
     }
   }
   function edPanel(id) { var g = D.games[id], m = mine(id); return '<details class="edt"><summary>✏️ 改遊戲裡的字（選做）：名稱、數字、台詞，改了會直接寫進下面的指令卡</summary>' + g.slots.filter(function (s) { return s[2]; }).map(function (s) { var v = typeof m[s[2]] === 'string' ? m[s[2]] : ''; return '<label><span>' + esc(s[0]) + '</span><input data-k="' + esc(s[2]) + '" data-d="' + esc(s[1]) + '" placeholder="' + esc(s[1]) + '" value="' + esc(v) + '"></label>'; }).join('') + '<p class="edn">空白＝用原本的字（灰色那句）。改完往下看指令卡，你改的字會出現在「遊戲裡的內容」那一段。</p></details>'; }

@@ -4,20 +4,27 @@
    ・「混合」與「匯出／匯入」收進「進階」開關，預設收起。 */
 (function () {
   var st = document.createElement('style');
-  st.textContent = '#root section.box.hot{display:none!important}#root .ezhide{display:none!important}'
+  st.textContent = '#root section.box.hot,#root details.blk{display:none!important}#root .ezhide{display:none!important}'
     + '#root:not(.ez-adv) .mixbox,#root:not(.ez-adv) details.ezadv{display:none!important}'
     + '.ezbtn{display:block;margin:10px 0 0;padding:8px 12px;border:1px dashed #b9a98c;border-radius:10px;background:#fffaf0;color:#5a4a33;font:600 13.5px system-ui,sans-serif;cursor:pointer;width:100%;text-align:left}'
+    + '.ezgo{display:block;margin:10px 0 0;padding:14px 16px;border-radius:12px;background:#1a56db;color:#fff!important;text-decoration:none;font:700 16px system-ui,sans-serif;box-shadow:0 0 0 3px #fff,0 0 0 6px #1a56db;line-height:1.4}.ezgo span{display:block;font-weight:400;font-size:12.5px;opacity:.92}'
     + '.eznote{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#eef6ff;border:1px solid #9cc0ea;color:#1d3f66;font-size:13.5px;line-height:1.5}';
   document.head.appendChild(st);
   function txt(e) { return (e.textContent || '').replace(/\s+/g, ''); }
   function tidy() {
     var root = document.getElementById('root'); if (!root) return;
-    [].forEach.call(root.querySelectorAll('button'), function (b) { if (/^複製給AIStudio的指令/.test(txt(b))) b.classList.add('ezhide'); });
+    [].forEach.call(root.querySelectorAll('button'), function (b) { var t = txt(b); if (/^複製給AIStudio的指令/.test(t) || t === '收') b.classList.add('ezhide'); });
     [].forEach.call(root.querySelectorAll('section.box'), function (s) {
       var h = s.querySelector('h2,h3,b,strong'), t = txt(s);
       if (/^4帶走你的版本/.test(t)) {
         [].forEach.call(s.querySelectorAll('p,div,span,small'), function (p) { if (p.children.length < 2 && /AIStudio的指令/.test(txt(p)) && !p.querySelector('button')) p.classList.add('ezhide'); });
-        if (!s.querySelector('.eznote')) { var n = document.createElement('div'); n.className = 'eznote'; n.textContent = '想加新玩法：回到學習單，在玩法卡點積木（最多 3 塊），按「複製這一疊的指令」貼到 AI Studio。'; s.appendChild(n); }
+        if (!s.querySelector('.ezgo')) {
+          var e = NaN; try { e = parseInt(localStorage.getItem('designjam_env') || '', 10); } catch (x) {}
+          var gd = /lang=id/.test(location.search) || (e >= 101 && e <= 130), gid = (location.hash || '').replace('#', '');
+          var a = document.createElement('a'); a.className = 'ezgo'; a.href = 'https://scatjay.github.io/wenhua-designjam-site/' + (gd ? 'gd_w13.html' : 'w13.html') + (gid ? '#' + gid : '');
+          a.innerHTML = '▶ 帶著我的改動，回學習單複製指令<span>學習單上的指令卡會自動放進你改的格子；再疊 1–3 塊積木，複製貼到 AI Studio，就能看到遊戲真的改變。</span>';
+          s.appendChild(a);
+        }
       }
       if (/^3存版本/.test(t)) {
         [].forEach.call(s.querySelectorAll('details'), function (d) { if (/匯出/.test(txt(d.querySelector('summary') || d))) d.classList.add('ezadv'); });

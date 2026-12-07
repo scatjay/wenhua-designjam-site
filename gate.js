@@ -198,8 +198,17 @@ var SITE_CONFIG = {"firebase": {"apiKey": "AIzaSyBwPR0oE5VK0eBlqq8JY1B56UXy3R9cy
   function readKey(keyPath) {
     return firebase.database().ref(keyPath).get().then(function (s) { if (!s.exists() || typeof s.val() !== 'string') throw { code: 'no-key' }; return s.val(); });
   }
+  // 12-07：學生手機（行動網路／VPN）抓 8 MB 內容檔偶爾「Failed to fetch」。改成重試 3 次（1、3 秒後），
+  // 並改用 no-cache（帶 ETag 重新驗證，沒變就 304 不重下載；原本 no-store 每換一頁都重抓整包）。
+  function fetchRetry(url, n) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('讀不到內容檔（' + r.status + '）'); return r.arrayBuffer(); })
+      .catch(function (e) {
+        if (n <= 1) { var m = String((e && e.message) || e); if (/fetch|network|load/i.test(m)) throw new Error('網路中斷，內容沒有下載完成。請換 Wi-Fi、關掉 VPN 或省流量模式後重新整理（' + m + '）'); throw e; }
+        return new Promise(function (ok) { setTimeout(ok, n === 3 ? 1000 : 3000); }).then(function () { return fetchRetry(url, n - 1); });
+      });
+  }
   function decryptPayload(file, key64) {
-    return Promise.all([fetch(new URL(file, ROOT).href, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('讀不到內容檔（' + r.status + '）'); return r.arrayBuffer(); }),
+    return Promise.all([fetchRetry(new URL(file, ROOT).href, 3),
       crypto.subtle.importKey('raw', b64bytes(key64), 'AES-GCM', false, ['decrypt'])]).then(function (a) {
       var buf = new Uint8Array(a[0]); if (file === 'payload.bin') MKEY = a[1]; return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, a[1], buf.slice(12));
     }).then(function (plain) { return SITE_CONFIG.gzip ? new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : plain; }).then(function (plain) { var o = JSON.parse(new TextDecoder().decode(plain)); Object.keys(o.files).forEach(function (p) { FS[p] = o.files[p]; }); if (o.media) Object.keys(o.media).forEach(function (p) { MEDIA[p] = o.media[p]; }); if (o.mc) MCH = o.mc; });

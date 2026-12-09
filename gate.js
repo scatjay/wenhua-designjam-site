@@ -195,9 +195,32 @@ var SITE_CONFIG = {"firebase": {"apiKey": "AIzaSyBwPR0oE5VK0eBlqq8JY1B56UXy3R9cy
 
   /* ---------- 金鑰與解密 ---------- */
   var fb = null, loaded = {};
-  function readKey(keyPath) {
-    return firebase.database().ref(keyPath).get().then(function (s) { if (!s.exists() || typeof s.val() !== 'string') throw { code: 'no-key' }; return s.val(); });
+  // 12-09：教室網路擋即時連線時 SDK 的 get() 會一直等、畫面停在「正在確認權限」。改成先走一般 HTTPS（REST＋登入憑證，8 秒逾時），失敗才用 SDK（15 秒逾時）。
+  function withTimeout(p, ms, tag) { return Promise.race([p, new Promise(function (ok, no) { setTimeout(function () { no(new Error('timeout:' + tag)); }, ms); })]); }
+  function readKeyRest(keyPath) {
+    var u = firebase.auth().currentUser; if (!u) return Promise.reject(new Error('no-user'));
+    return withTimeout(u.getIdToken().then(function (t) {
+      return fetch(SITE_CONFIG.firebase.databaseURL.replace(/\/$/, '') + '/' + keyPath + '.json?auth=' + encodeURIComponent(t), { cache: 'no-store' });
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) throw { code: 'PERMISSION_DENIED' };
+      if (!r.ok) throw new Error('rest-' + r.status); return r.json();
+    }).then(function (v) { if (typeof v !== 'string') throw { code: 'no-key' }; return v; }), 8000, 'rest');
   }
+  function readKeySdk(keyPath) {
+    return withTimeout(firebase.database().ref(keyPath).get().then(function (s) { if (!s.exists() || typeof s.val() !== 'string') throw { code: 'no-key' }; return s.val(); }), 15000, 'sdk');
+  }
+  function readKey(keyPath) {
+    return readKeyRest(keyPath).catch(function (e) {
+      if (e && (e.code === 'PERMISSION_DENIED' || e.code === 'no-key')) throw e;
+      say('換另一條連線再試一次…');
+      return readKeySdk(keyPath).catch(function (e2) {
+        if (e2 && /timeout/.test(e2.message || '')) throw new Error('連不到資料庫（學校網路可能擋住了）。請換一台電腦，或接手機熱點後重新整理。');
+        throw e2;
+      });
+    });
+  }
+  // 12-07：學生手機（行動網路／VPN）抓 8 MB 內容檔偶爾「Failed to fetch」。改成重試 3 次（1、3 秒後），
+  // 並改用 no-cache（帶 ETag 重新驗證，沒變就 304 不重下載；原本 no-store 每換一頁都重抓整包）。
   // 12-07：學生手機（行動網路／VPN）抓 8 MB 內容檔偶爾「Failed to fetch」。改成重試 3 次（1、3 秒後），
   // 並改用 no-cache（帶 ETag 重新驗證，沒變就 304 不重下載；原本 no-store 每換一頁都重抓整包）。
   function fetchRetry(url, n) {
@@ -216,7 +239,7 @@ var SITE_CONFIG = {"firebase": {"apiKey": "AIzaSyBwPR0oE5VK0eBlqq8JY1B56UXy3R9cy
   function ensure(which) { // which: 'main' | 'teacher'
     if (loaded[which]) return loaded[which];
     var kp = which === 'main' ? SITE_CONFIG.keyPath : SITE_CONFIG.teacherKeyPath, pf = which === 'main' ? 'payload.bin' : 'payload_teacher.bin';
-    return (loaded[which] = readKey(kp).then(function (k) { return decryptPayload(pf, k); }).catch(function (e) { delete loaded[which]; throw e; }));
+    return (loaded[which] = readKey(kp).then(function (k) { say('權限確認完成，正在下載內容（約 9 MB）…'); return decryptPayload(pf, k); }).catch(function (e) { delete loaded[which]; throw e; }));
   }
   function ensureFor(path) { return ensure('main').then(function () { return TEACHER[path] ? ensure('teacher') : null; }); }
 

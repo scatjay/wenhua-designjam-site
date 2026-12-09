@@ -1,20 +1,1497 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>預覽登入</title>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文化遊戲松 Cultural Game Jam · 教師後台</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
-:root{color-scheme:light dark;--bg:#F4F6F5;--fg:#1F2A30;--a:#1F6F78;--mute:#5A6970}
-@media (prefers-color-scheme:dark){:root{--bg:#10171A;--fg:#E5ECEE;--a:#6FC3CB;--mute:#9AAAB0}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font:16px/1.7 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;padding:20px}
-main{width:100%;max-width:380px}h1{font-size:26px;margin:0 0 6px}p{color:var(--mute);margin:0 0 18px}
-button{min-height:52px;width:100%;border:0;border-radius:10px;background:var(--a);color:#fff;font:700 18px inherit;cursor:pointer}
-@media (prefers-color-scheme:dark){button{color:#0b1a1d}}
-button:disabled{opacity:.55;cursor:default}
-#msg{min-height:28px;margin-top:14px;color:var(--mute)}#err{min-height:28px;color:#B3392F;font-weight:700}
-@media (prefers-color-scheme:dark){#err{color:#FF8A80}}
-#out{position:fixed;top:8px;right:8px;min-height:44px;min-width:64px;width:auto;padding:6px 14px;background:transparent;border:2px solid var(--mute);color:var(--fg)}
-</style></head><body>
-<button id="out" type="button" hidden>登出</button>
-<main><h1>預覽登入</h1><p>請用你的 Google 帳號登入（和進學習單用同一個）。</p>
-<button id="go" type="button">用 Google 登入</button><div id="msg" role="status"></div><div id="err" role="alert"></div></main>
-<script>window.__SITE_PAGE="teacher.html";</script>
-<script src="gate.js"></script></body></html>
+  :root{
+    --bg:#faf8f2; --panel:#ffffff; --ink:#2b2820; --ink-soft:#5c5648; --line:#ddd7c6;
+    --accent:#c2711f; --ok:#3f7a34; --warn:#a86a15;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;font-size:15px}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--ink-soft);font-size:13px;margin:0 0 18px}
+  .stats{display:flex;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:110px}
+  .stat .n{font-size:26px;font-weight:800;color:var(--accent)}
+  .stat .l{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel);border-radius:12px;overflow:hidden}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--ink-soft);font-weight:600;font-size:11px;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  .pair{font-family:monospace;font-weight:700;color:var(--accent)}
+  .cardline{font-size:12px;color:var(--ink-soft);margin-bottom:2px}
+  details{margin-top:6px}
+  summary{cursor:pointer;font-size:12px;color:var(--ink-soft)}
+  .prompt{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:12.5px;white-space:pre-wrap}
+  .queuecount{color:var(--warn)}
+  .rolebreak{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 18px;font-size:12px}
+  .rolebreak span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+  /* 單元分頁：跟學生端 unit1/w2 同一套視覺語彙（第1週橘、第2週藍） */
+  .unitnav{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+  .unitnav .u{flex:1;min-width:150px;background:var(--panel);border:1px solid var(--line);
+    border-left:4px solid var(--line);border-radius:10px;padding:9px 13px;cursor:pointer;text-align:left}
+  .unitnav .u b{display:block;font-size:13.5px;font-weight:800;color:var(--ink)}
+  .unitnav .u span{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:1px}
+  .unitnav .u.on.u1{border-left-color:#e0821f;background:#fdf3e6}
+  .unitnav .u.on.u1 b{color:#c2711f}
+  .unitnav .u.on.u2{border-left-color:#2f6690;background:#eaf1f6}
+  .unitnav .u.on.u2 b{color:#2f6690}
+  .unitnav .u.on.u3{border-left-color:#5c5648;background:#f2f0ea}
+  .unitnav .u.on.u4{border-left-color:#8a4fb3;background:#f3ecf8}
+  .unitnav .u.on.u4 b{color:#8a4fb3}
+  .unitnav .u.on.u5{border-left-color:#1f8a70;background:#e6f4ef}
+  .unitnav .u.on.u5 b{color:#1f8a70}
+  .unitnav .u.on.u6{border-left-color:#7a3f92;background:#f2e7f6}
+  .unitnav .u.on.u6 b{color:#7a3f92}
+  .unitnav .u.on.u7{border-left-color:#0f7d78;background:#e3f4ee}
+  .unitnav .u.on.u7 b{color:#0f7d78}
+  #tabW11{--accent:#0f7d78}
+  #tabMid{--accent:#7a3f92}
+  #tabW3{--accent:#8a4fb3}#tabW3 .stat .n{color:#8a4fb3}
+  #tabW4{--accent:#1f8a70}
+  .w3tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  .w3tbl th,.w3tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+  .w3tbl th{font-size:12px;color:var(--ink-soft);position:sticky;top:0;background:var(--panel)}
+  .w3tbl td{overflow-wrap:anywhere;word-break:break-word}.w3tbl summary{white-space:nowrap}.w3tbl td details{min-width:64px}
+  .w3scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  .w3ok{color:var(--ok);font-weight:800}.w3no{color:var(--warn);font-weight:800}
+  .w47grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:12px 0;align-items:start}
+  .w47box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+  .w47box h3{font-size:13.5px;margin:0 0 8px}
+  .w47bar{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;font-size:12.5px;margin:5px 0}
+  .w47bar .tr{height:10px;background:var(--line);border-radius:6px;overflow:hidden;display:flex}
+  .w47bar .tr i{display:block;height:100%}
+  .w47lg{font-size:11.5px;color:var(--ink-soft);margin-top:6px}
+  .w47lg span{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin:0 3px 0 8px}
+  .w47care b{display:block;font-size:12.5px;margin:8px 0 2px}
+  .w47care .ids{font-size:12.5px;color:var(--ink-soft);line-height:1.7;word-break:break-all}
+  /* 全班編號一覽：填色＝提交狀態、綠框＝目前上線、琥珀底線＝需要關心（符號與提示文字也標出，不只靠顏色） */
+  .mx{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}
+  .mx button{position:relative;min-height:38px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink-soft);font:700 12px/1 inherit;cursor:pointer;padding:0}
+  .mx button.t{background:var(--accent);border-color:var(--accent);color:#fff}
+  .mx button.e{background:color-mix(in srgb,var(--accent) 26%,var(--panel));border-color:color-mix(in srgb,var(--accent) 50%,var(--line));color:var(--ink)}
+  .mx button.care{box-shadow:inset 0 -4px 0 #e0a21b}
+  .mx button.on{outline:3px solid var(--ok);outline-offset:1px}
+  .mx button.on::after{content:"●";position:absolute;top:1px;right:3px;font-size:8px;color:var(--ok)}
+  .mx button.t.on::after{color:#fff}
+  .mx button:focus-visible{outline:3px solid #2f6690;outline-offset:2px}
+  .mxlg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-soft);margin-top:10px;align-items:center}
+  .mxlg i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid var(--line);vertical-align:-3px;margin-right:4px}
+  .mxsum{font-size:13px;margin:0 0 10px;color:var(--ink)}
+  .mxsum b{font-size:17px}
+  .sk5{display:inline-flex;gap:2px;vertical-align:middle}
+  .sk5 i{display:inline-block;width:11px;height:16px;border-radius:3px}
+  .dot{font-size:15px;text-decoration:none}
+  .olrow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+  .olbar{display:inline-block;width:120px;height:8px;border-radius:5px;background:var(--line);overflow:hidden;vertical-align:middle}
+  .olbar i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+  .w3ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+  .w3ctl select,.w3ctl button{padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px}
+  /* 第2週面板整體改用藍色主色，跟學生端 w2.html 對齊 */
+  #tabW2{--accent:#2f6690}
+  #tabW2 .stat .n{color:#2f6690}
+  .w2alert{border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;margin-bottom:10px}
+  .w2alert.warn{background:#fbe9e3;border:1.5px solid #b8452f;color:#b8452f}
+  .w2alert.ok{background:#e9f3e3;border:1.5px solid #3f7a34;color:#3f7a34}
+  /* 判斷分佈：子彈圖（盤點＝淡色細條，混出來＝實色粗條，同一條軌道疊起來比） */
+  .vchart{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+  .vchart .legend{display:flex;gap:16px;font-size:11px;color:var(--ink-soft);margin-bottom:2px}
+  .vchart .legend .sw{display:inline-block;width:20px;height:8px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .vchart .legend .sw.card{opacity:.38}
+  .vchart .row{display:grid;grid-template-columns:96px 1fr 64px;align-items:center;gap:10px}
+  .vchart .lbl{font-size:12.5px;font-weight:700;color:var(--ink)}
+  .vchart .track{position:relative;height:20px;background:var(--bg);border-radius:6px;overflow:hidden}
+  .vchart .card{position:absolute;left:0;top:25%;height:50%;border-radius:3px;opacity:.38}
+  .vchart .jam{position:absolute;left:0;top:0;height:100%;border-radius:6px;transition:width .3s}
+  .vchart .n{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-soft);text-align:right}
+  .vchart .n b{color:var(--ink);font-weight:800}
+  /* 判斷移動路徑：Sankey 流向圖，只畫「同一組合重新判斷過」的軌跡 */
+  .sankeybox{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:12px 16px 8px;margin-bottom:18px}
+  .sankeybox .cap{font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:4px}
+  .sankeybox svg{width:100%;height:auto;display:block;max-width:640px;margin:0 auto}
+  .sankeybox .empty{font-size:12.5px;color:var(--ink-soft);padding:8px 2px 4px}
+  /* 長表格預設只顯示最近 15 筆 */
+  .showmore{text-align:center;margin:-6px 0 20px}
+  .showmore:empty{display:none;margin:0}
+  .showmore button{background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    padding:6px 16px;font-size:12px;color:var(--accent);font-weight:700;cursor:pointer}
+  .showmore button:hover{background:var(--bg)}
+  .mini{font-size:11.5px;color:var(--ink-soft)}
+  .chipk{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;
+    background:var(--bg);border:1px solid var(--line);margin-right:4px}
+  .imbalance{background:#fbe9e3;border:1.5px solid var(--warn);color:var(--warn);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;margin:-6px 0 18px}
+  /* 2026-09-29 視覺化優化：研究與工具分頁的分析區塊。沿用既有 token，不新增配色系統，
+     不影響 enaPanel／vertexUsagePanel／w2TestRows 等既有面板的 id 與邏輯。 */
+  .mtiles{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+  .mtile{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 14px 10px;min-width:118px;flex:1 1 118px}
+  .mtile .mn{font-size:22px;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+  .mtile .ml{font-size:11.5px;color:var(--ink-soft);margin-top:3px;line-height:1.55}
+  .mtile.tone-warn .mn{color:var(--warn)}
+  .mtile.tone-ok .mn{color:var(--ok)}
+  .vizcard{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 16px}
+  .vizcard .vh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+  .vizcard .vh b{font-size:13px;color:var(--ink)}
+  .vizcard .vh a{font-size:12px;color:var(--accent);font-weight:700;white-space:nowrap;text-decoration:none;border:1px solid var(--accent);border-radius:999px;padding:3px 11px}
+  .vizcard .vh a:hover{background:var(--accent);color:#fff}
+  .vizframe{overflow:auto;max-height:560px;border-radius:8px;border:1px solid var(--line);background:#fff}
+  .vizframe iframe{display:block;border:none}
+  .flowsteps{display:flex;gap:0;margin:10px 0 4px;overflow-x:auto;padding-bottom:4px}
+  .flowsteps .fstep{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 13px;min-width:200px;flex:1 1 200px}
+  .flowsteps .fstep b.wk{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+  .flowsteps .fstep .fk{font-size:10.5px;color:var(--ink-soft);font-weight:700;margin-top:8px;text-transform:uppercase;letter-spacing:.03em}
+  .flowsteps .fstep .fv{font-size:12px;color:var(--ink);line-height:1.55;margin-top:2px}
+  .flowarrow{align-self:center;color:var(--ink-soft);font-size:19px;padding:0 5px;flex:0 0 auto}
+  @media (max-width:640px){.flowsteps{flex-direction:column}.flowarrow{transform:rotate(90deg);align-self:flex-start;margin-left:12px}}
+</style>
+<link rel="stylesheet" href="css/engage_wall.css?v=202612082300">
+</head>
+<body>
+<div class="wrap">
+  <div id="gate" class="card-box" style="max-width:380px;margin:60px auto;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 24px">
+    <div style="font-weight:800;font-size:16px;margin-bottom:4px">🔒 教師後台</div>
+    <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:16px">用老師的 Google 帳號登入就好，不用記密碼</div>
+    <button id="gGoogle" style="width:100%;background:#fff;color:#3c4043;border:1.5px solid var(--line);border-radius:8px;padding:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;font-size:14.5px">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24c0-1.6-.1-2.7-.4-4H24v7.5h12c-.2 2-1.5 5-4.4 7l6.7 5.2C42.2 36 45 30.6 45 24z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.7-5.2c-1.8 1.3-4.3 2.2-7.8 2.2-5.9 0-11-4-12.8-9.4l-7 5.4C7.9 41 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.2 28.3c-.5-1.4-.8-2.8-.8-4.3s.3-3 .8-4.3l-7-5.4C2.8 17.2 2 20.5 2 24s.8 6.8 2.2 9.7l7-5.4z"/><path fill="#EA4335" d="M24 10.4c3.3 0 5.6 1.4 6.9 2.6l5.9-5.8C33.2 3.9 29.9 2 24 2 15.4 2 7.9 7 4.2 14.3l7 5.4C13 14.3 18.1 10.4 24 10.4z"/></svg>
+      用 Google 帳號登入
+    </button>
+    <div id="gateStatus" style="font-size:12.5px;color:var(--warn);margin-top:10px;min-height:16px;line-height:1.6"></div>
+    <details style="margin-top:14px;text-align:left">
+      <summary style="cursor:pointer;font-size:12px;color:var(--ink-soft)">Google 登入不能用時，改用備援密碼</summary>
+      <input type="password" id="gatePass" placeholder="輸入密碼" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;text-align:center">
+      <button id="gateBtn" style="width:100%;margin-top:8px;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px;font-weight:800;cursor:pointer">用密碼進入</button>
+    </details>
+  </div>
+  <div id="dashboard" hidden>
+  <h1>文化遊戲松 Cultural Game Jam · 教師後台</h1>
+  <p class="sub">即時顯示配對紀錄與每輪學生貼上的討論內容 · 編號僅供去識別化，不含姓名學號 <span id="whoami" style="color:var(--ink-soft)"></span> · <a href="#" id="logoutLink" style="color:var(--accent);font-weight:700">登出</a></p>
+  <div class="unitnav">
+    <button class="u u1 on" data-t="W1"><b>第1週 · Design Jam</b><span>四種角色，孵出一個點子</span></button>
+    <button class="u u2" data-t="W2"><b>第2週 · 本週</b><span>文化怎麼放進遊戲裡</span></button>
+    <button class="u u4" data-t="W3"><b>第3週 · 社交推理遊戲</b><span>場次、回饋、學生設計的卡</span></button>
+    <button class="u u5" data-t="W4"><b>第4–7週 · AI 工具協作</b><span>提交、回饋、指令技能</span></button>
+    <button class="u u6" data-t="Mid"><b>第8–9週 · 期中作業</b><span>進度矩陣、回報、AI 助教</span></button>
+    <button class="u u7" data-t="W11"><b>第11–16週 · AI 助教</b><span>用量與花費、助教進度、卡在哪一格、申請加開核准</span></button>
+    <button class="u u7" data-t="Eng"><b>W14 投入狀況</b><span>方格牆：誰卡住、誰不耐煩、誰拿到卡</span></button>
+    <button class="u u3" data-t="Tools"><b>研究用途與工具</b><span>persona／ENA／Vertex 用量（研究用）</span></button>
+  </div>
+  <div id="onlineStrip" style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:10px 0 14px;font-size:13.5px" role="status" aria-live="polite">
+    <b style="font-size:15px">🟢 目前上線</b>
+    <span>文化遊戲松 <b id="olN47602" style="font-size:20px">–</b> / 52 位 <span class="olbar" title="上線人數占全班"><i id="olB47602"></i></span></span>
+    <span>遊戲設計學 <b id="olN46582" style="font-size:20px">–</b> / 30 位 <span class="olbar" title="上線人數占全班"><i id="olB46582"></i></span></span>
+    <svg id="olSpark" width="160" height="30" viewBox="0 0 160 30" role="img" aria-label="這次開啟後的上線人數走勢" style="vertical-align:middle"></svg>
+    <span style="color:var(--ink-soft);font-size:12px" id="olMeta">等待資料…</span>
+    <span id="olList" style="color:var(--ink-soft);font-size:12px;flex-basis:100%"></span>
+  </div>
+
+  <div id="tabW1">
+  <div class="stats">
+    <div class="stat"><div class="n" id="statRounds">0</div><div class="l">累計配對輪次</div></div>
+    <div class="stat"><div class="n" id="statPlayers">0</div><div class="l">出現過的編號數</div></div>
+    <div class="stat"><div class="n queuecount" id="statQueue">0</div><div class="l">目前排隊中</div></div>
+    <div class="stat"><div class="n" id="statMatched" style="color:var(--ok)">0</div><div class="l">配對中／進行中</div></div>
+    <div class="stat"><div class="n" id="statAvgDuration">--</div><div class="l">平均每輪花費時間</div></div>
+    <div class="stat"><div class="n" id="statActiveGroups" style="color:var(--ok)">0</div><div class="l">進行中的討論組數</div></div>
+  </div>
+  <div class="rolebreak" id="rolebreak"></div>
+  <div class="imbalance" id="imbalance" hidden></div>
+  <div id="testSummary" style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:6px;font-size:13px;color:var(--ink-soft);line-height:1.8"></div>
+  <div id="testNote" style="font-size:12px;color:var(--warn);margin-bottom:18px"></div>
+
+  <h2 style="font-size:16px;margin:0 0 10px">🧑‍🎓 真實學生配對記錄</h2>
+  <table>
+    <thead><tr><th style="width:90px">時間</th><th style="width:110px">配對</th><th>抽到的卡</th><th>記錄的討論</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <details style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:18px 0">
+    <summary style="cursor:pointer;font-weight:800;font-size:13.5px">🧪 測試員／demo 配對記錄（編號0、53-60、99，不計入上方與統計數字）</summary>
+    <div id="testSummary2" style="font-size:12.5px;color:var(--ink-soft);margin:10px 0"></div>
+    <table>
+      <thead><tr><th style="width:90px">時間</th><th style="width:110px">配對</th><th>抽到的卡</th><th>記錄的討論</th></tr></thead>
+      <tbody id="testRows"></tbody>
+    </table>
+  </details>
+
+  <h2 style="font-size:16px;margin:28px 0 10px">💬 真實學生對這個工具的意見</h2>
+  <table>
+    <thead><tr><th style="width:90px">時間</th><th style="width:70px">編號</th><th style="width:62px">單元</th><th>意見</th></tr></thead>
+    <tbody id="fbrows"></tbody>
+  </table>
+
+  <details style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:18px 0">
+    <summary style="cursor:pointer;font-weight:800;font-size:13.5px">🧪 測試員／demo 意見（不計入上方）</summary>
+    <table style="margin-top:10px">
+      <thead><tr><th style="width:90px">時間</th><th style="width:70px">編號</th><th style="width:62px">單元</th><th>意見</th></tr></thead>
+      <tbody id="fbrowsTest"></tbody>
+    </table>
+  </details>
+  </div><!-- /tabW1 -->
+
+  <div id="tabW2" hidden>
+    <div class="stats">
+      <div class="stat"><div class="n" id="w2People">0</div><div class="l">進來過的編號</div></div>
+      <div class="stat"><div class="n" id="w2Cards">0</div><div class="l">盤點的遊戲卡</div></div>
+      <div class="stat"><div class="n" id="w2Jams">0</div><div class="l">完成的混合輪</div></div>
+      <div class="stat"><div class="n" id="w2Waiting">0</div><div class="l">出牌等人接</div></div>
+      <div class="stat"><div class="n" id="w2Avg">--</div><div class="l">平均每輪</div></div>
+      <div class="stat"><div class="n" id="w2NewCult">0</div><div class="l">新增的文化卡</div></div>
+    </div>
+    <div id="w2Alerts"></div>
+
+    <h2 style="font-size:16px;margin:22px 0 8px">⚖️ 全班的判斷分佈與移動路徑</h2>
+    <p class="mini" style="margin:0 0 8px">判斷的是同一個問題：<b>把文化換掉，你當時的決定會變嗎</b>。
+      「玩法本身就垮了」＝文化長進規則裡，那一格是全班最難到的地方。</p>
+    <div class="vchart" id="w2VChart"></div>
+    <div id="w2Sankey"></div>
+
+    <h2 style="font-size:16px;margin:22px 0 8px">🧬 混出來的（真實學生）</h2>
+    <table>
+      <thead><tr><th style="width:80px">時間</th><th style="width:110px">兩人一組</th><th>遊戲 × 文化</th>
+        <th>他寫的那句話</th><th style="width:130px">判斷</th></tr></thead>
+      <tbody id="w2JamRows"></tbody>
+    </table>
+    <div class="showmore" id="w2JamMore"></div>
+
+    <h2 style="font-size:16px;margin:22px 0 8px">🎮 盤點的遊戲卡（真實學生）</h2>
+    <table>
+      <thead><tr><th style="width:80px">時間</th><th style="width:60px">編號</th><th style="width:170px">遊戲</th>
+        <th>沒看過講不出來的細節</th><th style="width:110px">判斷</th></tr></thead>
+      <tbody id="w2CardRows"></tbody>
+    </table>
+    <div class="showmore" id="w2CardMore"></div>
+
+    <h2 style="font-size:16px;margin:22px 0 8px">🏮 學生加進卡池的文化卡</h2>
+    <p class="mini" style="margin:0 0 8px">門檻是要講得出「它為什麼能改變玩法」。
+      <b>只寫得出名詞的，就是這週要抓出來講的例子。</b></p>
+    <table>
+      <thead><tr><th style="width:80px">時間</th><th style="width:60px">編號</th><th style="width:150px">文化要素</th>
+        <th>它為什麼能改變玩法</th></tr></thead>
+      <tbody id="w2CultRows"></tbody>
+    </table>
+    <div class="showmore" id="w2CultMore"></div>
+
+    <details style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:18px 0">
+      <summary style="cursor:pointer;font-weight:800;font-size:13.5px">🧪 測試／demo 的第2週記錄（編號 0、53-60、99，不計入上方）</summary>
+      <div id="w2TestSummary" class="mini" style="margin:10px 0"></div>
+      <table style="margin-top:6px">
+        <thead><tr><th style="width:80px">時間</th><th style="width:110px">配對</th><th>遊戲 × 文化</th><th>判斷</th></tr></thead>
+        <tbody id="w2TestRows"></tbody>
+      </table>
+    </details>
+  </div><!-- /tabW2 -->
+
+  <div id="tabW3" hidden>
+    <div class="w3ctl"><label for="w3sess"><b>場次</b></label><select id="w3sess"></select>
+      <button id="w3reload">重新載入</button><span id="w3msg" style="font-size:12px;color:var(--ink-soft)"></span></div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="w3Games">0</div><div class="l">遊戲場次（人次）</div></div>
+      <div class="stat"><div class="n" id="w3Players">0</div><div class="l">參與的編號數</div></div>
+      <div class="stat"><div class="n" id="w3Fb">0</div><div class="l">各輪回饋則數</div></div>
+      <div class="stat"><div class="n" id="w3Dz">0</div><div class="l">學生設計的卡</div></div>
+    </div>
+    <h2 style="font-size:16px;margin:18px 0 8px">每個編號的進度</h2>
+    <p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px">「到位」＝回饋至少 3 則且設計過至少 1 張卡（教學用的粗略檢核，不是成績）。只列真實學生編號；測試員與老師編號已排除。編號僅供去識別化。</p>
+    <div class="w3scroll"><table class="w3tbl"><thead><tr><th>編號</th><th>玩過</th><th>贏</th><th>當主持</th><th>回饋</th><th>設計卡</th><th>到位</th></tr></thead><tbody id="w3rows"></tbody></table></div>
+    <h2 style="font-size:16px;margin:22px 0 8px">學生設計的卡</h2>
+    <div class="w3scroll"><table class="w3tbl"><thead><tr><th>編號</th><th>卡名</th><th>類型</th><th>規則</th><th>為什麼</th></tr></thead><tbody id="w3cards"></tbody></table></div>
+  </div><!-- /tabW3 -->
+
+  <div id="tabW4" hidden>
+    <div class="w3ctl"><label for="w47c"><b>課程</b></label>
+      <select id="w47c"><option value="47602">文化遊戲松</option><option value="46582">遊戲設計學</option><option value="47618">AI機器人3D</option><option value="test">測試員</option></select>
+      <button id="w47reload">重新載入</button><span id="w47msg" style="font-size:12px;color:var(--ink-soft)"></span></div>
+    <p style="font-size:12px;color:var(--ink-soft);margin:0 0 10px">學生在學習單「提交區」每天可交一次（指令分享連結＋改過的指令），每晚 23:45 批次回饋。只顯示編號；教學用途。「應交人數」以這門課在第 3 週遊戲出現過的編號估算。</p>
+    <div class="stats">
+      <div class="stat"><div class="n" id="w47Sub">0</div><div class="l">提交過的人／應交（估）</div></div>
+      <div class="stat"><div class="n" id="w47Today">0</div><div class="l">今天提交</div></div>
+      <div class="stat"><div class="n" id="w47Nblm">0</div><div class="l">交了 NotebookLM 三段指令</div></div>
+      <div class="stat"><div class="n" id="w47Ok">0</div><div class="l">最新回饋到位／已批改</div></div>
+    </div>
+    <div class="w47box" style="margin:12px 0">
+      <h3>全班編號一覽　<span style="font-weight:400;color:var(--ink-soft)">點編號可跳到下方那一列</span></h3>
+      <div class="mxsum" id="mxSum">載入中…</div>
+      <div class="mx" id="w47mx"></div>
+      <div class="mxlg"><span><i style="background:var(--accent);border-color:var(--accent)"></i>今天已提交</span><span><i style="background:color-mix(in srgb,var(--accent) 26%,var(--panel))"></i>曾經提交</span><span><i></i>還沒提交過</span><span><i style="box-shadow:inset 0 -4px 0 #e0a21b"></i>需要關心（回饋是「再補一點」或 3 天沒新提交）</span><span><i style="outline:3px solid var(--ok);outline-offset:1px"></i>目前上線</span></div>
+    </div>
+    <div class="w47grid">
+      <div class="w47box"><h3>各工具交了連結的比例</h3><div id="w47tools"></div></div>
+      <div class="w47box"><h3>指令技能分布（每人以全部提交計）</h3><div id="w47skills"></div></div>
+    </div>
+    <div class="w47grid">
+      <div class="w47box"><h3>需要關心</h3><div id="w47care"></div></div>
+      <div class="w47box"><h3>最近的回饋建議（下一步）</h3><div id="w47next"></div></div>
+    </div>
+    <h2 style="font-size:16px;margin:18px 0 8px">每個編號</h2>
+    <div class="w3scroll"><table class="w3tbl"><thead><tr><th>編號</th><th>天數</th><th>最後一次</th><th>DR</th><th>Canvas</th><th>AIS</th><th>NBLM</th><th title="給足資料／講得精準／說得出畫面／越改越準／工具接力">技能 資精畫改接</th><th>最新回饋</th><th>指令</th></tr></thead><tbody id="w47rows"></tbody></table></div>
+  </div><!-- /tabW4 -->
+
+  <div id="tabW11" hidden>
+    <div class="w47box" style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 12px;line-height:1.8">
+      <b>助教討論的進度、卡在哪一格、花費、申請加開的核准，都直接在這頁看與按</b>（不必連老師電腦）。助教對話全文與學生原話只存在老師電腦，不上雲端。<br>
+      <span id="w11local" style="font-size:13px"></span>　<a id="w11localLink" href="http://127.0.0.1:8821/teacher_w11" target="_blank" rel="noopener" hidden style="font-weight:800;color:var(--accent)">看對話全文（本機後台）→</a><br>
+      <span id="w11pend" style="font-size:13px"></span>
+      <span style="font-size:12px;color:var(--ink-soft)">這頁只用信封編號；表格的資料來自助教代理程式每輪處理完的去文字摘要（沒有學生說的話）。要用老師的 Google 帳號登入才看得到摘要與按核准。</span>
+    </div>
+    <div id="w11ctl"></div>
+    <div id="w11web">載入中…</div>
+  </div><!-- /tabW11 -->
+
+  <div id="tabEng" hidden></div>
+
+  <div id="tabMid" hidden></div>
+
+  <div id="tabTools" hidden>
+  <p style="background:#f2f0ea;border-radius:10px;padding:9px 14px;font-size:12.5px;line-height:1.7;margin:0 0 14px;color:#2b2a26"><b>研究用途區</b>：下面是研究與工具的分析，不是教學即時回饋。文化遊戲松的研究資料在事後同意之前只作保管與方法測試，不下結論。</p>
+  <details style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:18px">
+    <summary style="cursor:pointer;font-weight:800;font-size:13.5px">🎭 測試員persona設定 v4（編號56-59，測試用，非真實學生）</summary>
+    <div style="font-size:13px;color:var(--ink-soft);line-height:1.8;margin-top:10px">
+      <p>2026-09-09凌晨查證後修正：persona從<b>行為模式</b>設計、並對照 <a href="https://psycnet.apa.org/doi/10.1111/j.1540-4560.1948.tb01783.x" target="_blank">Benne &amp; Sheats (1948) "Functional Roles of Group Members"</a> 的群體討論角色分類，不是憑感覺編的：</p>
+      <p><b>#59「虱目魚粥先知」——發散驅動型</b>（對應 initiator-contributor，2026-09-09補上的第4個persona）：不評論別人已提出的方向，主動丟出一個完全沒人提過的新切入點，語氣帶著具體構想而非疑問句。負責把討論重新打開，避免太早收斂。</p>
+      <p><b>#56「迷路蝦捲」——澄清驅動型</b>（對應 information-seeker / clarifier）：不表態自己的偏好，只不斷追問「這個好在哪、跟另一個差在哪」，逼對方把選項講得更具體。傾向讓討論停在「攤開來看」的階段，不會主動收斂。</p>
+      <p><b>#57「頑固鱔魚麵」——偏好驅動型</b>（對應 evaluator-critic）：一進來就帶著明確的美學立場（例如驚悚／黑暗），看到不符合的方向直接表態排除。這個角色的存在本身就是收斂的拉力——靠個人偏好篩掉選項，不是靠邏輯比較。</p>
+      <p><b>#58「棒球狂熱粉」——附加驅動型</b>（對應 elaborator）：不評論方向對不對，只想辦法把自己的興趣「嵌入」已經成形的東西裡。行為上是疊加／複雜化，通常在方向已有雛形之後才出手。</p>
+      <p style="font-size:11.5px;opacity:.8">三人一組測試實錄（v2時期，只有56-58三個persona）：①初始探索(發散)→②迷路蝦捲追問具體例子(澄清)→③頑固鱔魚麵表態要驚悚(偏好驅動收斂)→④棒球狂熱粉疊加棒球元素(附加)→⑤收斂成最終版本。詳見討論記錄。</p>
+      <p style="background:#fbe9e3;color:var(--warn);border-radius:8px;padding:10px 12px;margin-top:10px"><b>✅ 缺口已補（2026-09-09）</b>：原本v2的56-58全部是「對Gemini已給的東西做反應」，缺Benne &amp; Sheats的「<b>initiator-contributor</b>」（主動提出全新方向的人）——已新增#59補上，四個persona現在涵蓋Benne &amp; Sheats的四種task role。</p>
+      <p style="background:#e3f4ee;color:#0f7d78;border-radius:8px;padding:10px 12px;margin-top:6px"><b>✅ #59×#57雙人live測試已完成（2026-09-10凌晨）</b>：真的把DEMO_MOVES送進Gemini對話，6輪交換從溫馨觀光主題一路收斂成單一定案構想「府城血腥瑪麗：全糖都市傳說」，並用embedding量化了調性從溫馨→驚悚的轉折點（T3-T4）。完整逐字稿＋量化圖表見<a href="https://claude.ai/code/artifact/85b4e8ba-3fc2-4fb7-9442-428e8cbde8f9" target="_blank">「雙人收斂測試計畫0909」</a>。誠實聲明：n=1單次測試，未做「無harness對照組」，還不能把收斂效果完全歸功於harness設計本身。</p>
+      <p style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:6px"><b>🔬 用真實學生資料校準（2026-09-09課後，<code>persona_calibration.py</code>）</b>：只讀customCards＋feedback（作者確定是學生本人）。已驗證#57的驚悚／獵奇偏好不是隨便編的——#3/#5/#10/#22/#23/#32等多位互不相干的學生各自收斂到同類題材。另發現一個現有4個persona都沒覆蓋到的行為模式：#39連續新增多張「知名IP／類型空降到台南、越後面越荒誕」的卡片（刺客教條×日治台南、賽博龐克台南2077、核彈炸台南…）——是否值得設計第5個persona，還是算noise，留給楊老師人工判斷，腳本本身不自動下結論。完整發現見<code>research_pbl_knowledge_model/RESEARCH_DIRECTION.md</code>。</p>
+      <p style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:6px"><b>🧭 探索→收斂弧線 + 跨persona感知（2026-09-09課後，回應第1週觀察）</b>：楊老師觀察到第1週學生「規格定案前不知道該朝什麼方向探問」——4個persona結構性地已涵蓋explore(#59提案者/#56澄清者)→converge(#57評論者/#58疊加者)兩端，新增<code>PERSONA_PHASE</code>/<code>RECOMMENDED_ORDER</code>把這個順序明確化，並加<code>DEMO_MOVES</code>（每個persona示範性的具體提問句，刻意對應growth_model.py的AI協作S2-S4階段、也刻意命中ENA的role/ai code，已用<code>code_keyword()</code>實測全部命中）。另外補上<code>DISCUSSION_LOG</code>跨persona感知機制，讓後面收斂的persona能看到前面攤開的內容，不是憑空表態。這批示範句也是未來「學生探索/收斂提問範例」教材的素材雛形。✅ 已用#59×#57雙人live測試驗證（見上方連結）。</p>
+      <p style="font-size:11.5px;opacity:.8"><b>已知限制（效度警語）</b>：LLM模擬的測試員做不出真人學生那種具體、意外的誤解方式（ACM Interactions, 2026）——這種測試適合驗證工具結構，不能取代真人測試。另外多輪對話有「persona drift」風險（人設會隨對話變長而失真），下次執行建議每輪都重申persona的行為規則，不要只在第一輪講。</p>
+    </div>
+  </details>
+
+  <details style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:18px">
+    <summary style="cursor:pointer;font-weight:800;font-size:13.5px">🔬 ENA跨週認知網路分析（v0，關鍵字啟發式編碼）</summary>
+    <div id="enaPanel" style="font-size:13px;color:var(--ink-soft);line-height:1.8;margin-top:10px">載入中…</div>
+    <p style="font-size:11px;opacity:.75;margin-top:10px">
+      方法：Shaffer團隊epistemic network analysis（見<code>research_pbl_knowledge_model/</code>）——
+      把每輪討論的文字用growth_model.py三軸階段＋Benne &amp; Sheats角色共16個code編碼，同輪內滑動視窗
+      累積code兩兩共現次數，建成加權網路。<b>誠實聲明</b>：目前是v0關鍵字啟發式編碼，未經ncodeR驗證，
+      是要跟LDA／embedding平行對照的其中一條路，不能單獨拿來下結論；<b>2026-09-09課後更新</b>：
+      ena_pipeline.py已加上真人編號過濾（1-52、101-130），測試員/demo回合的對話不會混進下方
+      網路，第2週（約09-16）課後累積兩週真人資料，才會有初步的真實分析樣貌可以備查。
+    </p>
+  </details>
+
+  <details style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:18px">
+    <summary style="cursor:pointer;font-weight:800;font-size:13.5px">🔬 W3 社交推理認知網路＋集體共創演進（Astra，2026-09-29 v0）</summary>
+    <div style="font-size:13px;color:var(--ink-soft);line-height:1.85;margin-top:10px">
+      <p><b>這是一次性分析快照，不是即時查詢</b>——跟下面 Vertex 用量監控同一個模式：手動跑
+      <code>research_pbl_knowledge_model/ASTRA_BRIEF_20260929.md</code> 交辦的分析腳本才會更新，
+      不會因為打開這頁而消耗 Firebase 流量。派工給 Astra（<code>gpt-reserve</code>），全程唯讀，
+      沒有匯出 email／姓名／uid／暱稱，也沒有改動任何正式頁面。完整產出見
+      <code>research_pbl_knowledge_model/astra_output_20260929/</code>。</p>
+
+      <p style="margin-top:10px"><b>W3 的 code 表跟 W1 不一樣</b>——W1 的 16 個 code 是為「AI 協作發想」設計的，
+      不能原封不動套到「玩社交推理遊戲」。W3 改抓：策略推理、結盟／背叛、猜疑／試探、規則改動／評估、
+      反思體驗，沿用 Benne &amp; Sheats 四角色當跨週共同層次。</p>
+
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0">
+        <tr style="text-align:left;border-bottom:1px solid var(--line)"><th style="padding:4px 6px">code</th><th style="padding:4px 6px">節點權重</th></tr>
+        <tr><td style="padding:3px 6px">rule_design_evaluation（規則設計評論）</td><td style="padding:3px 6px">351</td></tr>
+        <tr><td style="padding:3px 6px">coalition_betrayal（結盟／背叛）</td><td style="padding:3px 6px">328</td></tr>
+        <tr><td style="padding:3px 6px">role_evaluator（評估者角色）</td><td style="padding:3px 6px">241</td></tr>
+        <tr><td style="padding:3px 6px">reflection_experience（反思體驗）</td><td style="padding:3px 6px">154</td></tr>
+        <tr><td style="padding:3px 6px">rule_change_experiment（規則實驗）</td><td style="padding:3px 6px">120</td></tr>
+        <tr><td style="padding:3px 6px">其餘（initiator／uncertainty／strategy／clarifier／elaborator）</td><td style="padding:3px 6px">93／64／55／40／2</td></tr>
+      </table>
+
+      <div class="mtiles">
+        <div class="mtile"><div class="mn">10</div><div class="ml">W3 網路節點數</div></div>
+        <div class="mtile"><div class="mn">3</div><div class="ml">W3 網路邊數</div></div>
+        <div class="mtile"><div class="mn">0.067</div><div class="ml">網路密度</div></div>
+      </div>
+
+      <p>網路結果：W3 為 <b>10 節點、3 條邊、密度 0.067</b>（樣本 talk 105 則＋feedback 532 則，
+      2026-09-23 單日真人資料）。把同一套 code 表拿去套 W1，會得到 12 節點、60 條邊、密度 0.909——
+      <b>這只能拿來比較同一套 code 表下的網路形狀，不能解讀成「W3 學生認知比較差」</b>，
+      差異主要來自資料量與語料來源不同（W1 是打字討論、W3 是課堂即時喊話，句子本來就短很多）。</p>
+
+      <p><b>集體共創演進</b>：規則組合多樣性（Shannon entropy）09-23 當天 28 場對局、17 種不同組合，
+      entropy 3.74（分散，還沒收斂到少數幾種打法）。卡片設計時間線可以畫，但 <code>cardDesigns</code>
+      沒有記「這張卡參考了誰」的欄位，<b>不能畫成因果族譜</b>，只能誠實呈現時間序列。
+      </p>
+
+      <div class="mtiles">
+        <div class="mtile"><div class="mn">28</div><div class="ml">09-23 對局場次</div></div>
+        <div class="mtile"><div class="mn">17</div><div class="ml">出現過的規則組合數</div></div>
+        <div class="mtile"><div class="mn">3.74</div><div class="ml">Shannon entropy</div></div>
+      </div>
+
+      <div class="vizcard">
+        <div class="vh"><b>📊 entropy 曲線＋code 權重長條圖</b>
+          <a href="teacher_w3_evolution_20260929.html" target="_blank">在新視窗開啟 ↗</a></div>
+        <div class="vizframe"><iframe src="teacher_w3_evolution_20260929.html" width="850" height="760"
+          loading="lazy" title="W3 集體共創演進視覺化（entropy 曲線＋code 權重長條圖）"></iframe></div>
+      </div>
+
+      <p style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px">
+        <b>楊老師 2026-09-29 裁示</b>：① <b>不做人工標註</b>雙編碼校準——維持 v0 誠實聲明即可。
+        ② <b>room-level 社會網路分析已補做</b>（見下方）。查資料時一度誤判成房間資料被清除，
+        後來查出 <code>replays/{'{'}場次{'}'}</code> 底下的 key 是「第幾場」序號、不是房間代碼，
+        value 裡的 <code>rooms:{'{'}房間代碼:true{'}'}</code> 才指向真正的房間資料——資料庫本身完整，
+        是查詢方式一開始弄錯了對照關係，已更正。
+      </p>
+
+      <p style="margin-top:12px"><b>房間層級社會網路分析（新增）</b>：抓了兩個場次全部
+      <b>76 個真實對局房間</b>（唯讀，共 475 KB，遠低於每日 360 MB 免費額度，不會有流量風險），
+      48 位真人玩家，拆成三張網路：</p>
+      <div class="mtiles">
+        <div class="mtile"><div class="mn">13 次</div><div class="ml"><b>同房網路</b>最高：#37×#52<br>誰跟誰常常同房。</div></div>
+        <div class="mtile tone-warn"><div class="mn">112 次</div><div class="ml"><b>攻擊／鎖定網路</b>#27 被攻擊，全班最高<br>其次 #33（70 次）、#37 與 #1（各 66 次）。</div></div>
+        <div class="mtile tone-ok"><div class="mn">69 次</div><div class="ml"><b>聯手網路</b>#37×#52 全班最強搭檔<br>其次 #1×#21（40 次）。</div></div>
+      </div>
+      <div class="vizcard">
+        <div class="vh"><b>📊 房間層級 SNA（三個網路可切換）</b>
+          <a href="teacher_w3_room_sna_20260929.html" target="_blank">在新視窗開啟 ↗</a></div>
+        <div class="vizframe"><iframe src="teacher_w3_room_sna_20260929.html" width="820" height="1000"
+          loading="lazy" title="W3 房間層級社會網路分析（同房／攻擊／聯手三個網路）"></iframe></div>
+      </div>
+      <p style="font-size:11px;opacity:.75">
+        誠實聲明：這是 76 房的完整普查（不是抽樣），但只涵蓋 09-23 這一天兩個場次；
+        「被攻擊 112 次」是否代表這位同學體驗特別差，還要對照他自己的回饋文字才能下結論，
+        單看次數可能只是他整節課一直積極參與、留在場上久。分析腳本與原始結果見
+        <code>research_pbl_knowledge_model/astra_output_20260929/room_sna.py</code>／
+        <code>room_sna_result.json</code>。
+      </p>
+
+      <p style="font-size:11px;opacity:.75;margin-top:8px">
+        <b>誠實聲明</b>：v0 關鍵字啟發式，未經人工雙編碼／ncodeR／kappa-rho 驗證；關鍵字會漏同義詞、
+        誤判「規則」這類泛用詞，還沒處理否定與反諷。W3 talk 受 room payload 完整性限制，
+        feedback 是課後自填不等於整個遊戲過程。中間檔與詞例全表見
+        <code>research_pbl_knowledge_model/astra_output_20260929/w3_ena_extension.md</code>。
+      </p>
+    </div>
+  </details>
+
+  <details style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:18px">
+    <summary style="cursor:pointer;font-weight:800;font-size:13.5px">📚 跨週學習知識庫＋W1-W4 引導代理人規格（Astra，2026-09-29 設計文件）</summary>
+    <div style="font-size:13px;color:var(--ink-soft);line-height:1.85;margin-top:10px">
+      <p>從 W1-W3 已累積的真實資料歸納每週常見弱點，並設計了 W1-W4 各一份「引導代理人」規格——
+      <b>這是設計文件，還不是會動的聊天機器人</b>，楊老師已裁示 <b>W4 先做 MVP</b>（課堂側欄形式，
+      待另外規劃範圍再動手，不在這次一併做）。完整檔案在
+      <code>research_pbl_knowledge_model/astra_output_20260929/</code>（<code>kb/w1-w3.md</code>、
+      <code>guide_agent_w1-w4.md</code>）。</p>
+
+      <div class="flowsteps">
+        <div class="fstep">
+          <b class="wk">W1 · 探索→收斂</b>
+          <div class="fk">常見弱點（有證據）</div>
+          <div class="fv">規格定案前不知道往哪探問；AI 產出與學生原創界線不清；角色容易只丟點子不深化</div>
+          <div class="fk">介入時機</div>
+          <div class="fv">第一個候選後、角色分歧時、定案前</div>
+          <div class="fk">往下一週帶什麼</div>
+          <div class="fv"><code>concept_candidates</code>、<code>authorship_uncertain</code>、<code>unresolved_questions</code></div>
+        </div>
+        <div class="flowarrow">→</div>
+        <div class="fstep">
+          <b class="wk">W2 · 文化機制化</b>
+          <div class="fk">常見弱點（有證據）</div>
+          <div class="fv">文化停在背景沒變成玩家動作；缺失敗條件；取捨理由不足</div>
+          <div class="fk">介入時機</div>
+          <div class="fv">選文化但未寫玩家行動、草稿只有故事、送出前</div>
+          <div class="fk">往下一週帶什麼</div>
+          <div class="fv"><code>player_action</code>、<code>constraint_set</code>、<code>open_tradeoff</code></div>
+        </div>
+        <div class="flowarrow">→</div>
+        <div class="fstep">
+          <b class="wk">W3 · 規則測試</b>
+          <div class="fk">常見弱點（有證據）</div>
+          <div class="fv">節奏過快；聯手常從頭固定沒被打破；能描述改動但講不清因果；回饋深淺落差大</div>
+          <div class="fk">介入時機</div>
+          <div class="fv">出牌前喊話、改卡後第一輪、回饋不到 20 字</div>
+          <div class="fk">往下一週帶什麼</div>
+          <div class="fv"><code>rules_understood</code>、<code>rule_misconceptions</code>、<code>social_hypotheses</code>、<code>tested_effects</code></div>
+        </div>
+        <div class="flowarrow">→</div>
+        <div class="fstep">
+          <b class="wk">W4 · 原型驗證</b>
+          <div class="fk">常見弱點（有證據）</div>
+          <div class="fv">原型容易變回漂亮敘事沒有可驗證規則；AI 產出容易照單全收；文化轉譯可能變回說教（W4 尚無真實資料，屬設計風險非實測）</div>
+          <div class="fk">介入時機</div>
+          <div class="fv">DR 第一版、AI Studio 第一次可玩、測試者卡住時</div>
+          <div class="fk">往下一週帶什麼</div>
+          <div class="fv"><code>prototype_hypothesis</code>、<code>playtest_observation</code>、<code>rule_evidence</code></div>
+        </div>
+      </div>
+
+      <p>四份規格刻意串成一條線，不是各自獨立的 FAQ：<b>W1 提文化候選 → W2 轉成玩家機制 →
+      W3 用真實遊戲行為測試規則與解讀行為 → W4 把已理解的規則與誤解轉成可玩原型驗證</b>——
+      每一週的代理人開場都先讀上一週寫下的 state，不會叫學生重講一次。</p>
+    </div>
+  </details>
+
+  <details style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:18px">
+    <summary style="cursor:pointer;font-weight:800;font-size:13.5px">📡 Vertex AI 用量監控（收斂視覺化即時生成用）</summary>
+    <div id="vertexUsagePanel" style="font-size:13px;color:var(--ink-soft);line-height:1.8;margin-top:10px">載入中…</div>
+    <p style="font-size:11px;opacity:.75;margin-top:10px">
+      2026-09-10新增：企劃收斂視覺化改用Vertex即時生成embedding，楊老師要求同步監控流量
+      （呼應之前東海中文工作坊舊服務意外燒錢的教訓，見<code>_GCP_預算風險防範.md</code>）。
+      跑<code>test_tools/vertex_usage_monitor.py</code>更新這裡的數字，只顯示次數/錯誤數，
+      <b>不換算金額</b>（帳單頁面不標幣別，換算容易出錯，見既有教訓）——要看實際費用請直接開
+      GCP Console帳單頁。目前手動執行，之後可以跟ena_pipeline.py排在同一個排程一起自動跑。
+    </p>
+  </details>
+
+  </div><!-- /tabTools -->
+  </div><!-- /dashboard -->
+</div>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBwPR0oE5VK0eBlqq8JY1B56UXy3R9cyng",
+  authDomain: "gen-lang-client-0929530380.firebaseapp.com",
+  databaseURL: "https://gen-lang-client-0929530380-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "gen-lang-client-0929530380",
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const NS = "whgm";
+
+// 🔒 教師後台的門
+// 楊老師 2026-09-16：「能不能先讓我綁 gmail 就好，記一堆密碼我很頭大。」
+// ⇒ 主要走 Google 登入（Firebase Auth），比對白名單 email。
+// 🔴 但這仍然是**前端**驗證：白名單看得到、擋不住真的想繞的人。
+//    它的用途跟原本的密碼一樣——擋學生隨手點進來逛，不是資料的存取控制。
+//    （真正的存取控制要把 Firebase Database rules 綁 auth.uid，那是另一件事，
+//      現在 whgm 的 write 是全開的，已記在待辦。）
+const TEACHER_EMAILS = [
+  "scatjay@gmail.com",        // 楊老師
+  "yib@stust.edu.tw",         // 駱老師（學校 Google 帳號，楊老師 10-21 19:10 指定）
+  // 要加人就加在這裡（例如駱老師的 Google 帳號），改完 push 即可
+];
+// 備援密碼：Google 登入沒設定好、或人在沒登入 Google 的電腦前時用
+const TEACHER_PASSCODE = "0909";
+
+(function gateInit(){
+  const KEY = "designjam_teacher_unlocked";
+  const st = document.getElementById("gateStatus");
+  const say = (m) => { if (st) st.innerHTML = m; };
+
+  function unlock(who){
+    try { localStorage.setItem(KEY, "1"); } catch(_) {}
+    document.getElementById("gate").hidden = true;
+    document.getElementById("dashboard").hidden = false;
+    const tag = document.getElementById("whoami");
+    if (tag) tag.textContent = who ? "（" + who + "）" : "";
+  }
+
+  document.getElementById("logoutLink").onclick = (e) => {
+    e.preventDefault();
+    try { localStorage.removeItem(KEY); } catch(_) {}
+    try { if (firebase.auth) firebase.auth().signOut(); } catch(_) {}
+    const p = document.getElementById("gatePass"); if (p) p.value = "";
+    document.getElementById("gate").hidden = false;
+    document.getElementById("dashboard").hidden = true;
+  };
+
+  // 這台裝置登入過就直接進（楊老師要的：不要每次重開都問）
+  let already = false;
+  try { already = localStorage.getItem(KEY) === "1"; } catch(_) {}
+  if (already) { unlock(); return; }
+
+  // --- Google 登入 ---
+  const btn = document.getElementById("gGoogle");
+  // 白名單比對＋解鎖，popup 與 redirect 兩條路共用
+  function acceptUser(user){
+    const email = ((user && user.email) || "").toLowerCase();
+    if (TEACHER_EMAILS.map(x => x.toLowerCase()).indexOf(email) >= 0) { unlock(email); return true; }
+    try { firebase.auth().signOut(); } catch(_) {}
+    say("這個帳號（" + email + "）不在教師名單裡。<br>要加人請改 teacher.html 的 TEACHER_EMAILS，" +
+        "或直接用下面的備援密碼。");
+    return false;
+  }
+
+  function explain(err){
+    const c = (err && err.code) || "";
+    if (c === "auth/unauthorized-domain") {
+      say("🔴 這個網域還沒被 Firebase 授權。<br>Console → Authentication → Settings → " +
+          "Authorized domains 加上 <b>scatjay.github.io</b>。<br><b>現在先用下面的備援密碼。</b>");
+    } else if (c === "auth/operation-not-allowed") {
+      say("🔴 Firebase 專案還沒啟用 Google 登入。<br>Console → Authentication → Sign-in method → " +
+          "啟用 <b>Google</b>。<br><b>現在先用下面的備援密碼。</b>");
+    } else {
+      // 🔴 絕不吞掉錯誤訊息。之前 popup-closed 被 say("") 清成空字串，
+      //    使用者看到的就是「按了完全沒反應」，連要不要重試都判斷不了。
+      say("登入沒完成（" + (c || "unknown") + "）。<br><b>直接用下面的備援密碼最快。</b>");
+    }
+  }
+
+  function newProvider(){
+    const p = new firebase.auth.GoogleAuthProvider();
+    p.setCustomParameters({ prompt: "select_account" });
+    return p;
+  }
+
+  // 手機／平板一律走 redirect：手機瀏覽器普遍擋 popup，
+  // 而被擋掉的時候畫面上什麼都不會發生（2026-09-16 楊老師在手機上實際踩到）。
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(navigator.userAgent)
+                || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+
+  // 從 Google 導回來的那一次，要把結果接住
+  if (firebase.auth) {
+    firebase.auth().getRedirectResult().then(res => {
+      if (res && res.user) acceptUser(res.user);
+    }).catch(explain);
+  }
+
+  if (btn) btn.onclick = () => {
+    if (!firebase.auth) { say("這個瀏覽器載不到 Google 登入元件，請用下面的備援密碼。"); return; }
+    if (isMobile) {
+      say("轉到 Google 登入頁…（登入完會自動回來）");
+      firebase.auth().signInWithRedirect(newProvider()).catch(explain);
+      return;
+    }
+    say("開啟 Google 登入視窗…");
+    firebase.auth().signInWithPopup(newProvider())
+      .then(res => acceptUser(res.user))
+      .catch(err => {
+        const c = (err && err.code) || "";
+        // popup 被瀏覽器擋掉／關掉 ⇒ 自動改走 redirect，不要讓使用者面對一片空白
+        if (c === "auth/popup-blocked" || c === "auth/popup-closed-by-user" ||
+            c === "auth/cancelled-popup-request" || c === "auth/operation-not-supported-in-this-environment") {
+          say("視窗被擋掉了，改用轉頁登入…");
+          firebase.auth().signInWithRedirect(newProvider()).catch(explain);
+          return;
+        }
+        explain(err);
+      });
+  };
+
+  // --- 備援密碼 ---
+  const pw = document.getElementById("gatePass");
+  function tryUnlock(){
+    if (pw && pw.value === TEACHER_PASSCODE) unlock("備援密碼");
+    else say("密碼不對，再試一次");
+  }
+  const pb = document.getElementById("gateBtn");
+  if (pb) pb.onclick = tryUnlock;
+  if (pw) pw.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+})();
+const ROLE_LABEL = {producer:"🎬製作人", engineer:"🔧工程師", marketing:"📣行銷", creative:"🎨創意總監"};
+
+// 2026-09-09 楊老師：後台的測試員(persona_harness機器人、楊老師本人00、駱老師99、
+// 55-60測試/demo保留段)跟真實學生記錄要分開顯示、清楚標明，不能混在一起讓班級
+// 統計數字失真。真人範圍＝文化遊戲松IRB編號1-52＋遊戲設計學共用系統的101-130；
+// 除此之外(0、53-60、99，理論上也涵蓋任何其他誤打的號碼)一律算測試/demo。
+function isRealEnv(env) {
+  const n = parseInt(env, 10);
+  // 2026-09-16 上課中：信封發到 61 號，編號範圍往上開到 98。
+  // 53-60 仍然算測試/demo（persona_harness 與今天的驗證都用那一段），不要收進課堂統計。
+  return (n >= 1 && n <= 52) || (n >= 61 && n <= 98) || (n >= 101 && n <= 130);
+}
+
+function fmtTime(t){ return new Date(t).toLocaleTimeString("zh-TW",{hour12:false}); }
+
+const ROLE_KEYS = ["producer","engineer","marketing","creative"];
+db.ref(`${NS}/queue`).on("value", snap => {
+  // queue 是 queue/{角色}/{每個人} 兩層結構，numChildren()只會算到角色數(0-4)，
+  // 不是實際等待人數——要把四個角色底下的人數加總才對。
+  const val = snap.val() || {};
+  const counts = {};
+  ROLE_KEYS.forEach(k => { counts[k] = (val[k] ? Object.keys(val[k]).length : 0); });
+  const total = Object.values(counts).reduce((a,b) => a+b, 0);
+  $("statQueue").textContent = total;
+  $("rolebreak").innerHTML = ROLE_KEYS.map(k => `<span>${ROLE_LABEL[k]}：${counts[k]}人等</span>`).join("");
+  // 🔴 死鎖偵測：如果同時間大家都只選同一種角色，配對條件「至少2種角色」
+  // 永遠不會成立——這裡直接標紅提醒楊老師，該用麥克風口頭引導換角色了。
+  const distinctRoles = Object.values(counts).filter(n => n > 0).length;
+  const imb = $("imbalance");
+  if (total > 0 && distinctRoles < 2) {
+    const missing = ROLE_KEYS.filter(k => counts[k] === 0).map(k => ROLE_LABEL[k]).join("、");
+    imb.hidden = false;
+    imb.textContent = `⚠️ 目前只有一種角色在排隊，配不到人！建議口頭提醒學生改選：${missing}`;
+  } else {
+    imb.hidden = true;
+  }
+});
+let leftEnvs = new Set();
+db.ref(`${NS}/playerStatus`).on("value", snap => {
+  const val = snap.val() || {};
+  // 只算真實學生：測試員/demo編號留在playerStatus裡不該灌進「進行中」這種課堂即時數字
+  const matched = Object.entries(val).filter(([env,p]) => p.state === "matched" && isRealEnv(env));
+  $("statMatched").textContent = matched.length;
+  $("statActiveGroups").textContent = new Set(matched.map(([,p]) => p.roundId)).size;
+  leftEnvs = new Set(Object.entries(val).filter(([,p]) => p.state === "left").map(([env]) => env));
+  renderAll(latestRounds);
+});
+function $(id){ return document.getElementById(id); }
+
+const promptCache = {}; // roundId -> {env -> [texts]}
+
+function buildRoundRow(id, r) {
+  const envs = Object.keys(r.players || {});
+  const tr = document.createElement("tr");
+  const cardHtml = Object.entries(r.cards || {}).map(([k,c]) =>
+    `<div class="cardline">${ROLE_LABEL[k]||k}：${c.v}</div>`).join("");
+  const promptsForRound = (promptCache[id] || {});
+  const promptHtml = envs.map(e => {
+    const list = promptsForRound[e] || [];
+    if (!list.length) return `<details><summary>#${e} 尚無記錄</summary></details>`;
+    return `<details><summary>#${e}（${list.length}則，點開看內容）</summary>` +
+      list.map(p => `<div class="prompt">${escapeHtml(p.text)}</div>`).join("") + `</details>`;
+  }).join("");
+  const whoLine = envs.map(e => "#" + e + (r.players[e].nickname ? "("+escapeHtml(r.players[e].nickname)+")" : "") +
+    (leftEnvs.has(e) ? ' <span style="color:var(--warn);font-weight:800">⚠️離線</span>' : "")).join(" ↔ ");
+  tr.innerHTML = `<td>${fmtTime(r.createdAt)}</td><td class="pair">${whoLine}</td><td>${cardHtml}</td><td>${promptHtml}</td>`;
+  return tr;
+}
+
+// 2026-09-09 楊老師：測試員(persona機器人/00/99/55-60)的配對紀錄跟真實學生分開顯示——
+// 一輪只要有任何一個編號屬於測試範圍，整輪就算「測試記錄」（真實學生不太可能跟
+// 測試員配到同一組，但萬一發生，寧可保守地把整輪歸類到測試區，不要混進真人統計）。
+function roleCountSummary(ids, rounds) {
+  const roleCounts = {};
+  ids.forEach(id => Object.values(rounds[id].players || {}).forEach(p => {
+    roleCounts[p.role] = (roleCounts[p.role]||0) + 1;
+  }));
+  return ROLE_KEYS.map(k => `${ROLE_LABEL[k]} ${roleCounts[k]||0}次`).join("、");
+}
+
+function renderAll(rounds) {
+  const rows = $("rows"), testRows = $("testRows");
+  rows.innerHTML = ""; testRows.innerHTML = "";
+  const ids = Object.keys(rounds || {}).sort((a,b) => rounds[b].createdAt - rounds[a].createdAt);
+  const seenPlayers = new Set(), seenTestPlayers = new Set();
+  const realIds = [], testIds = [];
+  ids.forEach(id => {
+    const r = rounds[id];
+    const envs = Object.keys(r.players || {});
+    const tr = buildRoundRow(id, r);
+    if (envs.some(e => !isRealEnv(e))) {
+      testIds.push(id);
+      envs.forEach(e => seenTestPlayers.add(e));
+      testRows.appendChild(tr);
+    } else {
+      realIds.push(id);
+      envs.forEach(e => seenPlayers.add(e));
+      rows.appendChild(tr);
+    }
+  });
+  $("statRounds").textContent = realIds.length;
+  $("statPlayers").textContent = seenPlayers.size;
+  $("testNote").textContent = testIds.length
+    ? `🧪 另有 ${testIds.length} 輪測試／demo記錄（${seenTestPlayers.size}個測試編號），不計入以上統計，見下方收合區塊。`
+    : "";
+
+  // 平均每輪花費時間：同一個編號連續兩輪的createdAt間隔，當作「上一輪玩了多久」
+  // 的估計值（沒有明確的「結束時間」欄位，用下一輪開始的時間點回推）。只算真實學生。
+  const byEnv = {};
+  realIds.forEach(id => {
+    Object.keys(rounds[id].players || {}).forEach(e => {
+      (byEnv[e] = byEnv[e] || []).push(rounds[id].createdAt);
+    });
+  });
+  const gaps = [];
+  Object.values(byEnv).forEach(times => {
+    times.sort((a,b) => a-b);
+    for (let i = 1; i < times.length; i++) gaps.push(times[i] - times[i-1]);
+  });
+  if (gaps.length) {
+    const avgMs = gaps.reduce((a,b) => a+b, 0) / gaps.length;
+    $("statAvgDuration").textContent = Math.round(avgMs/1000/60*10)/10 + " 分";
+  } else {
+    $("statAvgDuration").textContent = "--";
+  }
+
+  // 真實學生概要
+  const realTimes = realIds.map(id => rounds[id].createdAt);
+  const realSpan = realTimes.length ? Math.round((Math.max(...realTimes) - Math.min(...realTimes))/1000/60) : 0;
+  $("testSummary").innerHTML = realIds.length
+    ? `<b>真實學生概要</b>：累計 ${realIds.length} 輪、${seenPlayers.size} 個不同編號、時間跨度約 ${realSpan} 分鐘。各角色出現次數：${roleCountSummary(realIds, rounds)}。`
+    : "";
+
+  // 測試員/demo概要（收合區塊內）
+  const testTimes = testIds.map(id => rounds[id].createdAt);
+  const testSpan = testTimes.length ? Math.round((Math.max(...testTimes) - Math.min(...testTimes))/1000/60) : 0;
+  $("testSummary2").innerHTML = testIds.length
+    ? `<b>測試概要</b>：累計 ${testIds.length} 輪、${seenTestPlayers.size} 個測試編號、時間跨度約 ${testSpan} 分鐘。各角色出現次數：${roleCountSummary(testIds, rounds)}。`
+    : "目前沒有測試/demo記錄。";
+}
+
+function escapeHtml(s){
+  const d = document.createElement("div"); d.textContent = s; return d.innerHTML;
+}
+
+db.ref(`${NS}/feedback`).on("value", snap => {
+  const val = snap.val() || {};
+  const rows = $("fbrows"), rowsTest = $("fbrowsTest");
+  rows.innerHTML = ""; rowsTest.innerHTML = "";
+  Object.values(val).sort((a,b) => b.t - a.t).forEach(f => {
+    const tr = document.createElement("tr");
+    // 第1週的意見沒有 unit 欄位（那時還沒加），沒帶就當第1週
+    const u = f.unit === "w2" ? "第2週" : "第1週";
+    tr.innerHTML = `<td>${fmtTime(f.t)}</td><td class="pair">#${f.env}</td>` +
+      `<td><span class="chipk">${u}</span></td><td>${escapeHtml(f.text)}</td>`;
+    (isRealEnv(f.env) ? rows : rowsTest).appendChild(tr);
+  });
+});
+
+// ============================================================
+// 分頁切換（第1週／第2週／研究與工具）
+// ============================================================
+document.querySelectorAll(".unitnav .u").forEach(b => b.onclick = () => {
+  const t = b.dataset.t;
+  document.querySelectorAll(".unitnav .u").forEach(x => x.classList.toggle("on", x === b));
+  ["W1","W2","W3","W4","Mid","W11","Eng","Tools"].forEach(k => { const el = $("tab" + k); if (el) el.hidden = (k !== t); });
+  if (t === "W3") loadW3();
+  if (t === "W4") loadW47();
+  if (t === "W11" && window.loadW11) window.loadW11();
+  if (t === "Mid" && window.loadMid) window.loadMid();
+  if (t === "Eng" && window.loadEng) window.loadEng();
+  if (t !== "Eng" && window.stopEng) window.stopEng();
+  try { localStorage.setItem("designjam_teacher_tab", t); } catch(_) {}
+  window.scrollTo(0, 0);
+});
+try {
+  const savedTab = localStorage.getItem("designjam_teacher_tab");
+  if (savedTab) { const b = document.querySelector('.unitnav .u[data-t="' + savedTab + '"]'); if (b) b.click(); }
+} catch(_) {}
+
+// ============================================================
+// 第4–7週：學生每天一次的指令連結提交（whgm/analysis/w47sub/{課}/{編號}/{日期}，一次性讀取）
+// ============================================================
+const W47COL = ["var(--line)", "#e6c56a", "#7fb08f", "#2f6b55"];
+// 全班編號一覽：每次載入提交資料與每次上線資料更新時重畫（上線資料來自「目前上線」那一列的 window.__olLast）
+window.drawMx = function () {
+  const S = window.__w47mx, box = $("w47mx"); if (!S || !box) return;
+  const on = new Set(), od = (window.__olLast || {})[S.c] || {}, now = Date.now();
+  Object.keys(od).forEach(k => { const t = od[k] && od[k].t; if (t && now - t < 240000) on.add(String(k)); });
+  box.innerHTML = ""; let nt = 0, ne = 0, nn = 0, nc = 0;
+  S.ids.forEach(e => {
+    const st = S.today.has(e) ? "t" : S.ever.has(e) ? "e" : "n", care = S.care.has(e), onl = on.has(e);
+    if (st === "t") nt++; else if (st === "e") ne++; else nn++; if (care) nc++;
+    const b = document.createElement("button"); b.type = "button"; b.className = st + (care ? " care" : "") + (onl ? " on" : ""); b.textContent = e;
+    const txt = "#" + e + "｜" + (st === "t" ? "今天已提交" : st === "e" ? "曾經提交" : "還沒提交過") + (care ? "｜需要關心" : "") + (onl ? "｜目前上線" : "");
+    b.title = txt; b.setAttribute("aria-label", txt);
+    b.onclick = () => { const r = document.getElementById("w47row-" + e); if (r) { r.scrollIntoView({ block: "center" }); r.style.outline = "2px solid var(--accent)"; setTimeout(() => { r.style.outline = ""; }, 1600); } };
+    box.appendChild(b);
+  });
+  const s = $("mxSum"); if (s) s.innerHTML = "全班 <b>" + S.ids.length + "</b> 人｜今天已提交 <b>" + nt + "</b>｜曾經提交 <b>" + ne + "</b>｜還沒提交 <b>" + nn + "</b>｜目前上線 <b>" + on.size + "</b>｜需要關心 <b>" + nc + "</b>";
+};
+function loadW47() {
+  const c = $("w47c").value; $("w47msg").textContent = "載入中…";
+  const pad = x => (x < 10 ? "0" : "") + x, d0 = new Date(), today = d0.getFullYear() + pad(d0.getMonth() + 1) + pad(d0.getDate());
+  const dayN = k => Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8)) / 864e5;
+  const flatV = v => !v ? {} : (Array.isArray(v) ? Object.fromEntries(v.map((x, i) => [String(i), x]).filter(a => a[1])) : v);
+  const rd = path => db.ref(path).once("value").then(x => x.val());
+  Promise.all([rd("whgm/analysis/w47sub/" + c), rd("whgm/analysis/w47fb/" + c), rd("whgm/analysis/w3game/plays")]).then(([subA, fbA, plays]) => {
+    const all = flatV(subA), fbs = flatV(fbA);
+    // 應交（估）：這門課在第 3 週遊戲出現過的編號
+    const roster = new Set();
+    Object.entries(plays || {}).forEach(([sess, envs]) => { if (sess.indexOf(c + "-") === 0) Object.keys(flatV(envs)).forEach(e => { if (c === "test" || w3IsReal(e)) roster.add(e); }); });
+    const envs = Object.keys(all).sort((a, b) => a - b);
+    const SK = window.W47Skills;
+    let nToday = 0, nNblm = 0, nFb = 0, nOk = 0;
+    const toolCnt = { dr: 0, canvas: 0, aistudio: 0, nblm: 0 }, skillDist = {};
+    (SK ? SK.SK : []).forEach(x => skillDist[x.k] = [0, 0, 0, 0]);
+    const care = { never: [], more: [], idle: [] }, nexts = [];
+    const mxS = { c, ids: [], today: new Set(), ever: new Set(), care: new Set() };
+    const tb = $("w47rows"); tb.innerHTML = "";
+    envs.forEach(e => {
+      const recs = flatV(all[e]), days = Object.keys(recs).sort(), lastKey = days[days.length - 1] || "", last = recs[lastKey] || {};
+      const links = {}; days.forEach(d => Object.assign(links, (recs[d] || {}).links || {}));
+      if (!links.dr) links.dr = links.dr2 || links.dr3;   // R2／R3 分開對話的也算有交 Deep Research
+      Object.keys(toolCnt).forEach(k => { if (links[k]) toolCnt[k]++; });
+      if (lastKey === today) nToday++;
+      if (days.some(d => ((recs[d] || {}).nblmPrompt || "").length >= 40)) nNblm++;
+      const fbE = flatV(fbs[e]), fbLast = fbE[lastKey];
+      if (fbLast) { nFb++; if (fbLast.ok) nOk++; else care.more.push(e); (fbLast.next || []).forEach(n => nexts.push([lastKey, e, n])); }
+      if (lastKey && dayN(today) - dayN(lastKey) >= 3) care.idle.push(e);
+      const res = SK ? SK.compute(recs, "20261028") : { lv: {} };
+      Object.keys(skillDist).forEach(k => skillDist[k][res.lv[k] || 0]++);
+      mxS.ever.add(String(e)); if (lastKey === today) mxS.today.add(String(e));
+      if ((fbLast && !fbLast.ok) || (lastKey && dayN(today) - dayN(lastKey) >= 3)) mxS.care.add(String(e));
+      const tr = document.createElement("tr"); tr.id = "w47row-" + e;
+      const cell = (v, node) => { const td = document.createElement("td"); if (node) td.appendChild(v); else td.textContent = v; tr.appendChild(td); };
+      cell("#" + e); cell(days.length);
+      cell(lastKey ? lastKey.slice(4, 6) + "/" + lastKey.slice(6) + (last.kind === "final" ? " 成品" : " 進度") : "");
+      const TN = { dr: "Deep Research", canvas: "Canvas", aistudio: "AI Studio", nblm: "NotebookLM" };
+      ["dr", "canvas", "aistudio", "nblm"].forEach(k => {
+        if (links[k]) { const a = document.createElement("a"); a.href = links[k]; a.target = "_blank"; a.rel = "noopener"; a.className = "dot"; a.textContent = "●"; a.style.color = "var(--accent)"; a.title = "開啟 " + TN[k] + " 連結"; a.setAttribute("aria-label", "開啟 " + TN[k] + " 連結"); cell(a, true); }
+        else { const s = document.createElement("span"); s.className = "dot"; s.textContent = "○"; s.style.color = "var(--ink-soft)"; s.title = TN[k] + "：還沒交"; s.setAttribute("aria-label", TN[k] + "：還沒交"); cell(s, true); }
+      });
+      { const g = document.createElement("span"); g.className = "sk5"; (SK ? SK.SK : []).forEach(x => { const lv = res.lv[x.k] || 0, i = document.createElement("i"); i.style.background = W47COL[lv]; i.title = x.name + "：" + (lv ? "Lv" + lv : "未開始"); g.appendChild(i); }); cell(g, true); }
+      if (fbLast) { const dv = document.createElement("div"); dv.style.maxWidth = "260px"; dv.style.fontSize = "12px"; dv.textContent = (fbLast.ok ? "✅ 到位：" : "🔧 再補：") + (fbLast.fb || ""); cell(dv, true); }
+      else cell(lastKey ? "審核中" : "—");
+      const det = document.createElement("details"), sm = document.createElement("summary");
+      const pairs = []; days.forEach(d => { const r = recs[d] || {}; [r.p1, r.p2].forEach(p => { if (p) pairs.push([d, p]); }); if (r.nblmPrompt) pairs.push([d, { tool: "NotebookLM 三段", v1: "", v2: r.nblmPrompt, why: "" }]); });
+      sm.textContent = pairs.length + " 則"; det.appendChild(sm);
+      pairs.forEach(([d, p]) => { const div = document.createElement("div"); div.className = "prompt"; div.style.whiteSpace = "pre-wrap";
+        div.textContent = d.slice(4, 6) + "/" + d.slice(6) + "｜" + (p.tool || "") + (p.v1 ? "\n第一次：" + p.v1 : "") + "\n改過後：" + (p.v2 || "") + (p.why ? "\n為什麼：" + p.why : ""); det.appendChild(div); });
+      cell(det, true); tb.appendChild(tr);
+    });
+    roster.forEach(e => { if (!all[e]) care.never.push(e); });
+    { const RANGE = { "47602": [1, 52], "46582": [101, 130], "47618": [201, 238], "test": [55, 60] }[c] || [1, 52];
+      for (let i = RANGE[0]; i <= RANGE[1]; i++) mxS.ids.push(String(i));
+      envs.forEach(e => { if (mxS.ids.indexOf(String(e)) < 0) mxS.ids.push(String(e)); });
+      window.__w47mx = mxS; window.drawMx(); }
+    if (!envs.length) tb.innerHTML = '<tr><td colspan="10" style="color:var(--ink-soft)">還沒有人提交（提交區 10-20 晚上才上線）</td></tr>';
+    const n = envs.length;
+    $("w47Sub").textContent = n + " / " + (roster.size || "—");
+    $("w47Today").textContent = nToday; $("w47Nblm").textContent = nNblm; $("w47Ok").textContent = nOk + " / " + nFb;
+    // 工具比例
+    const names = { dr: "Deep Research", canvas: "Canvas", aistudio: "AI Studio", nblm: "NotebookLM" };
+    $("w47tools").innerHTML = "";
+    Object.keys(toolCnt).forEach(k => { const pct = n ? Math.round(toolCnt[k] / n * 100) : 0, row = document.createElement("div"); row.className = "w47bar";
+      const l = document.createElement("span"); l.textContent = names[k]; const t = document.createElement("div"); t.className = "tr"; const f = document.createElement("i"); f.style.width = pct + "%"; f.style.background = "var(--accent)"; t.appendChild(f);
+      const v = document.createElement("span"); v.textContent = toolCnt[k] + " 人"; row.append(l, t, v); $("w47tools").appendChild(row); });
+    // 技能分布（堆疊）
+    const COL = W47COL;
+    $("w47skills").innerHTML = "";
+    (SK ? SK.SK : []).forEach(x => { const d = skillDist[x.k], row = document.createElement("div"); row.className = "w47bar";
+      const l = document.createElement("span"); l.textContent = x.name; const t = document.createElement("div"); t.className = "tr";
+      d.forEach((cnt, lv) => { const f = document.createElement("i"); f.style.width = (n ? cnt / n * 100 : 0) + "%"; f.style.background = COL[lv]; f.title = (lv ? "Lv" + lv : "未開始") + "：" + cnt + " 人"; t.appendChild(f); });
+      const v = document.createElement("span"); v.textContent = "Lv3 " + d[3]; row.append(l, t, v); $("w47skills").appendChild(row); });
+    const lg = document.createElement("div"); lg.className = "w47lg"; lg.innerHTML = ["未開始", "Lv1", "Lv2", "Lv3"].map((t, i) => '<span style="background:' + COL[i] + '"></span>' + t).join("");
+    $("w47skills").appendChild(lg);
+    // 需要關心
+    const careBox = $("w47care"); careBox.className = "w47care"; careBox.innerHTML = "";
+    [["第 3 週有玩、還沒提交過", care.never], ["最新回饋是「再補一點」", care.more], ["3 天以上沒有新的提交", care.idle]].forEach(([t, ids]) => {
+      const b = document.createElement("b"); b.textContent = t + "（" + ids.length + "）"; careBox.append(b);
+      if (!ids.length) { const d = document.createElement("div"); d.className = "ids"; d.textContent = "無"; careBox.append(d); return; }
+      const det = document.createElement("details"), sm = document.createElement("summary"), d = document.createElement("div");
+      sm.textContent = "看編號（全班一覽圖上有標示）"; sm.style.cssText = "cursor:pointer;font-size:12px;color:var(--ink-soft)"; d.className = "ids";
+      d.textContent = ids.sort((a, b) => a - b).map(x => "#" + x).join("、"); det.append(sm, d); careBox.append(det); });
+    // 最近的回饋建議
+    const nb = $("w47next"); nb.innerHTML = "";
+    nexts.sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 12).forEach(([d, e, t]) => { const div = document.createElement("div"); div.style.cssText = "font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line)"; div.textContent = "#" + e + "｜" + t; nb.appendChild(div); });
+    if (!nexts.length) nb.textContent = "還沒有批改結果（每晚 23:45 後產生）";
+    $("w47msg").textContent = n + " 人提交過，已載入 " + new Date().toLocaleTimeString("zh-TW");
+  }).catch(err => { $("w47msg").textContent = "載入失敗：" + (err && err.message || err); });
+}
+$("w47c").onchange = loadW47; $("w47reload").onclick = loadW47;
+
+// ============================================================
+// 第3週：社交推理遊戲（讀 whgm/analysis/w3game，一次性讀取、不掛監聽以節省流量）
+// ============================================================
+const W3_BASE = "whgm/analysis/w3game";
+const W3_COURSE = {"47602":"文化遊戲松","46582":"遊戲設計學","47618":"AI機器人3D"};
+let w3Data = null, w3Loading = false;
+function w3IsReal(e) { e = +e; return (e>=1&&e<=52)||(e>=101&&e<=130)||(e>=201&&e<=238); }
+function w3Label(k) {
+  const m = /^(\d{5})-(\d{4})(\d{2})(\d{2})(am|pm)$/.exec(k);
+  if (m) return (W3_COURSE[m[1]]||m[1]) + " " + m[3] + "/" + m[4] + (m[5]==="am"?" 上午":" 下午");
+  const o = /^(\d{4})(\d{2})(\d{2})(am|pm)$/.exec(k);
+  if (o) return "（早期）" + o[2] + "/" + o[3] + (o[4]==="am"?" 上午":" 下午");
+  return k;
+}
+// Firebase 會把連續數字鍵的物件轉成陣列，這裡統一攤平成 [key, value]
+function w3Flat(v) {
+  if (!v) return [];
+  return Array.isArray(v) ? v.map((x,i)=>[String(i),x]).filter(a=>a[1]) : Object.entries(v);
+}
+async function loadW3() {
+  if (w3Loading || w3Data) return;
+  w3Loading = true; $("w3msg").textContent = "載入中…";
+  try {
+    const rd = p => db.ref(W3_BASE + "/" + p).once("value").then(s => s.val());
+    const [plays, fb, dz] = await Promise.all([rd("plays"), rd("feedback"), rd("cardDesigns")]);
+    w3Data = {plays: plays||{}, fb: fb||{}, dz: dz||{}};
+    const keys = Object.keys(w3Data.plays).filter(k => !/^test/.test(k)).sort((a,b)=>(a.replace(/^\d{5}-/,"")<b.replace(/^\d{5}-/,"")?1:-1));
+    const sel = $("w3sess"); sel.innerHTML = "";
+    keys.forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = w3Label(k); sel.appendChild(o); });
+    $("w3msg").textContent = "已載入 " + new Date().toLocaleTimeString("zh-TW");
+    renderW3();
+  } catch (e) { $("w3msg").textContent = "載入失敗：" + (e && e.message || e); }
+  w3Loading = false;
+}
+function renderW3() {
+  if (!w3Data) return;
+  const sess = $("w3sess").value;
+  const byEnv = {}; const ensure = e => byEnv[e] || (byEnv[e] = {g:0,w:0,h:0,f:0,d:0});
+  const rooms = new Set();
+  w3Flat(w3Data.plays[sess]).forEach(([env, games]) => {
+    if (!w3IsReal(env)) return;
+    w3Flat(games).forEach(([, g]) => { if (!g) return; const r = ensure(env); r.g++; if (g.won) r.w++; if (g.wasHost) r.h++; if (g.room) rooms.add(g.room); });
+  });
+  // 回饋沒有場次欄位，用「房間代號出現在本場次的遊戲裡」對上
+  let fbN = 0;
+  Object.values(w3Data.fb).forEach(f => { if (f && rooms.has(f.room) && w3IsReal(f.env)) { ensure(f.env).f++; fbN++; } });
+  const cards = [];
+  Object.entries(w3Data.dz).forEach(([env, items]) => w3Flat(items).forEach(([, c]) => {
+    if (c && c.sess === sess && w3IsReal(env)) { ensure(env).d++; cards.push([env, c]); }
+  }));
+  const envs = Object.keys(byEnv).sort((a,b)=>a-b);
+  $("w3Games").textContent = envs.reduce((n,e)=>n+byEnv[e].g,0);
+  $("w3Players").textContent = envs.length; $("w3Fb").textContent = fbN; $("w3Dz").textContent = cards.length;
+  const tb = $("w3rows"); tb.innerHTML = "";
+  envs.forEach(e => { const r = byEnv[e], ok = r.f>=3 && r.d>=1, tr = document.createElement("tr");
+    ["#"+e, r.g, r.w, r.h, r.f, r.d].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+    const td = document.createElement("td"); td.className = ok?"w3ok":"w3no"; td.textContent = ok?"到位":"還差"; tr.appendChild(td); tb.appendChild(tr); });
+  if (!envs.length) tb.innerHTML = '<tr><td colspan="7" style="color:var(--ink-soft)">這個場次沒有真實學生的紀錄</td></tr>';
+  const cb = $("w3cards"); cb.innerHTML = "";
+  cards.sort((a,b)=>a[0]-b[0]).forEach(([e,c]) => { const tr = document.createElement("tr");
+    ["#"+e, c.name||"", (c.kind||"")+(c.dim?"・"+c.dim:""), c.rule||"", c.why||""].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); }); cb.appendChild(tr); });
+  if (!cards.length) cb.innerHTML = '<tr><td colspan="5" style="color:var(--ink-soft)">這個場次還沒有學生設計的卡</td></tr>';
+}
+$("w3sess").onchange = renderW3;
+$("w3reload").onclick = () => { w3Data = null; loadW3(); };
+
+// ============================================================
+// 第2週：文化怎麼放進遊戲裡
+// 資料在 whgm/analysis/w2/*（cards / jams / pool / reacts / routes）
+// 與 whgm/customCards/w2culture（學生加的文化卡，create-only）
+// ============================================================
+const W2 = NS + "/analysis/w2";
+const W2_CULT = NS + "/customCards/w2culture";
+const W2V = {
+  skin:  {label:"照樣玩",            short:"換皮",     cls:"skin"},
+  story: {label:"故事垮了，玩法還在", short:"撐住故事", cls:"story"},
+  mech:  {label:"玩法本身就垮了",     short:"長進機制", cls:"mech"},
+  unsure:{label:"說不準",            short:"說不準",   cls:"unsure"},
+};
+const W2K = {obj:"物件・地點", act:"行為・儀式", rel:"人際關係", tabu:"禁忌・規矩", time:"時間節奏"};
+let w2 = {cards:{}, jams:{}, pool:{}, reacts:{}, cult:{}};
+
+["cards","jams","pool","reacts"].forEach(k =>
+  db.ref(W2 + "/" + k).on("value", sn => { w2[k] = sn.val() || {}; renderW2(); }));
+db.ref(W2_CULT).on("value", sn => { w2.cult = sn.val() || {}; renderW2(); });
+
+function w2env(e){ return "#" + String(e).padStart(2, "0"); }
+function w2vchip(v, fv){
+  if (!v || !W2V[v]) return '<span class="chipk">沒判斷</span>';
+  const now = '<span class="chipk" style="font-weight:800">' + W2V[v].label + '</span>';
+  if (fv && W2V[fv] && fv !== v) return '<span class="mini">' + W2V[fv].short + ' →</span> ' + now;
+  return now;
+}
+function w2mins(ms){ return ms ? Math.max(1, Math.round(ms / 60000)) + " 分" : "—"; }
+
+// ============ 長表格收合：預設只畫最近 15 筆，避免 100+ 列的資料表 ============
+const W2_LIMIT = 15;
+let w2ShowAll = { jam: false, card: false, cult: false };
+function w2Limit(list, key){
+  return (w2ShowAll[key] || list.length <= W2_LIMIT) ? list : list.slice(0, W2_LIMIT);
+}
+function w2MoreBtn(total, key, unit){
+  if (total <= W2_LIMIT) return "";
+  return w2ShowAll[key]
+    ? '<button onclick="w2ShowAll.' + key + '=false;renderW2();">收起，只看最近 ' + W2_LIMIT + ' ' + unit + ' ▴</button>'
+    : '<button onclick="w2ShowAll.' + key + '=true;renderW2();">還有 ' + (total - W2_LIMIT) + ' ' + unit + '，顯示全部 ' + total + ' ' + unit + ' ▾</button>';
+}
+
+// ============ 判斷分佈：子彈圖（盤點時 vs 混完後，同一條軌道疊起來比）============
+const W2V_COLOR = { skin: "#b8452f", story: "#8a6a1f", mech: "#3f7a34", unsure: "#5c5648" };
+function renderW2VChart(realCards, realJams){
+  const el = $("w2VChart");
+  if (!el) return;
+  const maxN = Math.max(1, ...Object.keys(W2V).map(k =>
+    Math.max(realCards.filter(c => c.v === k).length, realJams.filter(j => j.v === k).length)));
+  el.innerHTML =
+    '<div class="legend"><span><i class="sw card" style="background:#5c5648"></i>盤點時</span>' +
+    '<span><i class="sw" style="background:#5c5648"></i>混完後</span></div>' +
+    Object.entries(W2V).map(([k, v]) => {
+      const c = realCards.filter(x => x.v === k).length;
+      const j = realJams.filter(x => x.v === k).length;
+      const col = W2V_COLOR[k];
+      return '<div class="row">' +
+        '<div class="lbl">' + v.label + '</div>' +
+        '<div class="track">' +
+          '<div class="card" style="width:' + Math.round(c / maxN * 100) + '%;background:' + col + '"></div>' +
+          '<div class="jam" style="width:' + Math.round(j / maxN * 100) + '%;background:' + col + '"></div>' +
+        '</div>' +
+        '<div class="n">' + c + ' / <b>' + j + '</b></div>' +
+      '</div>';
+    }).join("");
+}
+
+// ============ 判斷移動路徑：Sankey 流向圖 ============
+// 只畫「同一個組合被重新判斷過」的軌跡（有 fv 的那些）——這才是真正的「路徑」，
+// 跟盤點/混出來的總量分佈（上面那個子彈圖）是兩件事，分開畫才不會混淆。
+function renderW2Sankey(realJams){
+  const el = $("w2Sankey");
+  if (!el) return;
+  const trans = realJams.filter(j => j.fv && W2V[j.fv] && W2V[j.v]);
+  const cap = '<div class="cap">🔀 同一個組合重新判斷時，方向往哪走' +
+    (trans.length ? '（' + trans.length + ' 次重新判斷）' : '') + '</div>';
+  if (!trans.length) {
+    el.innerHTML = '<div class="sankeybox">' + cap +
+      '<div class="empty">目前還沒有人針對同一個組合重新判斷過第二次——這張圖要等有人這樣做才有得畫。</div></div>';
+    return;
+  }
+  const order = Object.keys(W2V);
+  const leftTot = {}, rightTot = {}, pairs = {};
+  order.forEach(k => { leftTot[k] = 0; rightTot[k] = 0; });
+  trans.forEach(j => {
+    leftTot[j.fv]++; rightTot[j.v]++;
+    const key = j.fv + "|" + j.v;
+    pairs[key] = (pairs[key] || 0) + 1;
+  });
+  const W = 640, H = 210, padY = 16, nodeW = 9, gap = 9;
+  const leftX = 112, rightX = W - 112;
+  const activeLeft = order.filter(k => leftTot[k] > 0);
+  const activeRight = order.filter(k => rightTot[k] > 0);
+  function layout(list, tot){
+    const totalCount = list.reduce((a, k) => a + tot[k], 0);
+    const availH = (H - padY * 2) - gap * (list.length - 1);
+    let y = padY;
+    const pos = {};
+    list.forEach(k => {
+      const h = Math.max(8, tot[k] / totalCount * availH);
+      pos[k] = { y, h };
+      y += h + gap;
+    });
+    return pos;
+  }
+  const lp = layout(activeLeft, leftTot);
+  const rp = layout(activeRight, rightTot);
+  const lOff = {}, rOff = {};
+  activeLeft.forEach(k => lOff[k] = 0);
+  activeRight.forEach(k => rOff[k] = 0);
+  let ribbons = "";
+  Object.entries(pairs).sort((a, b) => b[1] - a[1]).forEach(([key, n]) => {
+    const [fv, v] = key.split("|");
+    const lh = lp[fv].h * (n / leftTot[fv]);
+    const rh = rp[v].h * (n / rightTot[v]);
+    const y0a = lp[fv].y + lOff[fv], y0b = y0a + lh;
+    const y1a = rp[v].y + rOff[v], y1b = y1a + rh;
+    lOff[fv] += lh; rOff[v] += rh;
+    const cx1 = leftX + (rightX - leftX) * 0.42, cx2 = leftX + (rightX - leftX) * 0.58;
+    const d = "M " + leftX + " " + y0a + " C " + cx1 + " " + y0a + " " + cx2 + " " + y1a + " " + rightX + " " + y1a +
+      " L " + rightX + " " + y1b + " C " + cx2 + " " + y1b + " " + cx1 + " " + y0b + " " + leftX + " " + y0b + " Z";
+    ribbons += '<path d="' + d + '" fill="' + W2V_COLOR[v] + '" opacity="' + (fv === v ? 0.15 : 0.35) + '">' +
+      '<title>' + W2V[fv].label + " → " + W2V[v].label + "：" + n + " 次</title></path>";
+  });
+  function nodeSvg(list, pos, tot, x, align){
+    return list.map(k => {
+      const { y, h } = pos[k], col = W2V_COLOR[k], ty = y + h / 2;
+      const anchor = align === "left" ? "end" : "start";
+      const tx = align === "left" ? x - 8 : x + nodeW + 8;
+      const rx = align === "left" ? x - nodeW : x;
+      // 節點旁邊空間窄，用短名（「故事垮了，玩法還在」在這裡會超出畫布邊界被截斷）
+      return '<rect x="' + rx + '" y="' + y + '" width="' + nodeW + '" height="' + h + '" rx="2" fill="' + col + '"/>' +
+        '<text x="' + tx + '" y="' + ty + '" dominant-baseline="middle" text-anchor="' + anchor +
+          '" font-size="11.5" font-weight="700" fill="' + col + '">' + W2V[k].short + '</text>' +
+        '<text x="' + tx + '" y="' + (ty + 13) + '" dominant-baseline="middle" text-anchor="' + anchor +
+          '" font-size="10" fill="#8a8471">' + tot[k] + ' 次</text>';
+    }).join("");
+  }
+  const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' +
+    '<text x="' + leftX + '" y="10" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8a8471">原本判斷</text>' +
+    '<text x="' + rightX + '" y="10" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8a8471">這次判斷</text>' +
+    ribbons + nodeSvg(activeLeft, lp, leftTot, leftX, "left") + nodeSvg(activeRight, rp, rightTot, rightX, "right") +
+    "</svg>";
+  el.innerHTML = '<div class="sankeybox">' + cap + svg + "</div>";
+}
+
+function renderW2(){
+  if (!$("w2JamRows")) return;
+  const cards = [];
+  Object.entries(w2.cards).forEach(([env, obj]) =>
+    Object.entries(obj || {}).forEach(([k, c]) => cards.push(Object.assign({k, env}, c))));
+  const jams = Object.entries(w2.jams).map(([k, j]) => Object.assign({k}, j));
+  const pool = Object.entries(w2.pool).map(([k, p]) => Object.assign({k}, p));
+  const cult = Object.entries(w2.cult).filter(([k]) => !k.startsWith("_"))
+    .map(([k, c]) => Object.assign({k}, c));
+
+  const realCards = cards.filter(c => isRealEnv(c.env));
+  const realJams  = jams.filter(j => isRealEnv(j.by) && isRealEnv(j.fromEnv));
+  const testJams  = jams.filter(j => !(isRealEnv(j.by) && isRealEnv(j.fromEnv)));
+  const realCult  = cult.filter(c => isRealEnv(c.addedBy));
+  const people = new Set();
+  realCards.forEach(c => people.add(String(c.env)));
+  realJams.forEach(j => { people.add(String(j.by)); people.add(String(j.fromEnv)); });
+  pool.filter(p => isRealEnv(p.by)).forEach(p => people.add(String(p.by)));
+
+  // 還在等人接的牌＝配對卡關的人，這是課堂上最需要當場處理的事
+  const takenPosts = new Set(realJams.map(j => j.postKey));
+  const waiting = pool.filter(p => isRealEnv(p.by) && !takenPosts.has(p.k));
+
+  $("w2People").textContent = people.size;
+  $("w2Cards").textContent = realCards.length;
+  $("w2Jams").textContent = realJams.length;
+  $("w2Waiting").textContent = waiting.length;
+  $("w2NewCult").textContent = realCult.length;
+  const durs = realJams.map(j => j.ms).filter(Boolean);
+  $("w2Avg").textContent = durs.length
+    ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length / 60000 * 10) / 10 + " 分" : "--";
+
+  const nowT = Date.now();
+  const stuck = waiting.filter(p => nowT - p.t > 6 * 60000).sort((a, b) => a.t - b.t);
+  const noCard = [...people].filter(e => !realCards.some(c => String(c.env) === e));
+  const alerts = [];
+  if (stuck.length) alerts.push('<div class="w2alert warn">⚠️ 有 <b>' + stuck.length +
+    '</b> 張牌超過 6 分鐘沒人接：' +
+    stuck.slice(0, 8).map(p => w2env(p.by) + "「" + escapeHtml(p.v) + "」").join("、") +
+    '——這幾位在等配對，可以口頭請還沒出手的同學去接。</div>');
+  if (noCard.length) alerts.push('<div class="w2alert warn">⚠️ <b>' + noCard.length +
+    '</b> 位進來了但還沒存過遊戲卡：' + noCard.slice(0, 12).map(w2env).join("、") +
+    '——他們卡在「② 看實況」那一步。</div>');
+  const mech = realJams.filter(j => j.v === "mech").length;
+  if (realJams.length >= 5 && mech === 0) alerts.push('<div class="w2alert warn">⚠️ 已經 ' +
+    realJams.length + ' 輪，<b>還沒有任何一輪判斷是「玩法本身就垮了」</b>——' +
+    '全班都停在換皮與故事層。這正是可以當場拿出來講的點。</div>');
+  if (mech > 0) alerts.push('<div class="w2alert ok">✅ 已經有 <b>' + mech +
+    '</b> 輪判斷「玩法本身就垮了」——那幾組值得叫起來講，是全班的校準點。</div>');
+  // 接自己前一輪的不算——作業要的是接別人的（2026-09-16 測試員實跑抓到）
+  const carried = realJams.filter(j => j.carry && j.fromEnv !== j.by).length;
+  alerts.push('<div class="w2alert ' + (carried ? "ok" : "warn") + '">' +
+    (carried ? "✅" : "⬜") + ' 接別人混出來的再往下做：<b>' + carried + '</b> 次' +
+    (carried ? "" : "——作業要求每人至少一次，還沒有人做到。") + '</div>');
+  $("w2Alerts").innerHTML = alerts.join("");
+
+  renderW2VChart(realCards, realJams);
+  renderW2Sankey(realJams);
+
+  const jamsSorted = realJams.slice().sort((a, b) => b.t - a.t);
+  const cardsSorted = realCards.slice().sort((a, b) => b.t - a.t);
+  const cultSorted = realCult.slice().sort((a, b) => b.t - a.t);
+
+  $("w2JamRows").innerHTML = w2Limit(jamsSorted, "jam").map(j =>
+    '<tr><td>' + fmtTime(j.t) + '</td>' +
+    '<td class="pair">' + w2env(j.fromEnv) + ' ↔ ' + w2env(j.by) +
+      (j.carry ? '<br><span class="mini">接別人混過的</span>' : "") + '</td>' +
+    '<td><b>' + escapeHtml(j.play || "") + '</b><br><span class="mini">＋ ' + escapeHtml(j.cult || "") +
+      ' <span class="chipk">' + (W2K[j.cultKind] || "—") + '</span></span></td>' +
+    '<td>' + escapeHtml(j.line || "") + '</td>' +
+    '<td>' + w2vchip(j.v, j.fv) + '<br><span class="mini">' + w2mins(j.ms) + '</span></td></tr>').join("")
+    || '<tr><td colspan="5" class="mini">還沒有人完成任何一輪。</td></tr>';
+  $("w2JamMore").innerHTML = w2MoreBtn(jamsSorted.length, "jam", "輪");
+
+  $("w2CardRows").innerHTML = w2Limit(cardsSorted, "card").map(c =>
+    '<tr><td>' + fmtTime(c.t) + '</td><td class="pair">' + w2env(c.env) + '</td>' +
+    '<td><b>' + escapeHtml(c.game || "") + '</b><br><span class="mini">' + escapeHtml(c.line || "") + '</span></td>' +
+    '<td>' + escapeHtml(c.detail || "") + '</td>' +
+    '<td>' + w2vchip(c.v) + '<br><span class="mini">' + w2mins(c.ms) + '</span></td></tr>').join("")
+    || '<tr><td colspan="5" class="mini">還沒有人存遊戲卡。</td></tr>';
+  $("w2CardMore").innerHTML = w2MoreBtn(cardsSorted.length, "card", "張");
+
+  $("w2CultRows").innerHTML = w2Limit(cultSorted, "cult").map(c =>
+    '<tr><td>' + fmtTime(c.t) + '</td><td class="pair">' + w2env(c.addedBy) + '</td>' +
+    '<td><b>' + escapeHtml(c.v || "") + '</b> <span class="chipk">' + (W2K[c.d] || "—") + '</span></td>' +
+    '<td>' + escapeHtml(c.note || "") + '</td></tr>').join("")
+    || '<tr><td colspan="4" class="mini">還沒有人加文化卡。</td></tr>';
+  $("w2CultMore").innerHTML = w2MoreBtn(cultSorted.length, "cult", "張");
+
+  $("w2TestSummary").textContent = testJams.length
+    ? "測試／demo 共 " + testJams.length + " 輪，不計入上方數字。"
+    : "目前沒有測試/demo記錄。";
+  $("w2TestRows").innerHTML = testJams.sort((a, b) => b.t - a.t).map(j =>
+    '<tr><td>' + fmtTime(j.t) + '</td><td class="pair">' + w2env(j.fromEnv) + ' ↔ ' + w2env(j.by) + '</td>' +
+    '<td>' + escapeHtml(j.play || "") + ' ＋ ' + escapeHtml(j.cult || "") + '</td>' +
+    '<td>' + w2vchip(j.v, j.fv) + '</td></tr>').join("");
+}
+
+const ENA_LABELS = {
+  game_S1_imitate: "遊戲設計 S1 模仿", game_S2_experiment: "遊戲設計 S2 嘗試",
+  game_S3_constraint: "遊戲設計 S3 整合限制", game_S4_evaluate: "遊戲設計 S4 自主評鑑",
+  ai_S1_copy: "AI協作 S1 複製貼上", ai_S2_param: "AI協作 S2 參數調整",
+  ai_S3_iterate: "AI協作 S3 追問迭代", ai_S4_critique: "AI協作 S4 批判評估",
+  culture_S1_surface: "文史普及 S1 表層置入", culture_S2_inform: "文史普及 S2 資訊轉述",
+  culture_S3_experience: "文史普及 S3 體驗轉譯", culture_S4_lowbarrier: "文史普及 S4 降低門檻",
+  role_initiator: "角色：提案者", role_clarifier: "角色：澄清者",
+  role_evaluator: "角色：評論者", role_elaborator: "角色：疊加者",
+};
+const AXIS_COLOR = { game: "#3f7a34", ai: "#2f6690", culture: "#7a3f92", role: "#c2711f" };
+function codeAxis(code) { return code.split("_")[0]; }
+
+function renderNetworkSVG(d, label) {
+  const nodes = Object.entries(d.nodeWeights || {});
+  if (!nodes.length) return "";
+  const W = 380, H = 380, cx = W / 2, cy = H / 2, R = 140;
+  const maxW = Math.max(...nodes.map(([, w]) => w));
+  const pos = {};
+  nodes.forEach(([code], i) => {
+    const angle = (i / nodes.length) * 2 * Math.PI - Math.PI / 2;
+    pos[code] = { x: cx + R * Math.cos(angle), y: cy + R * Math.sin(angle) };
+  });
+  const maxEdgeW = Math.max(1, ...(d.edges || []).map(e => e.weight));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:420px;display:block;margin:8px auto;background:var(--bg);border-radius:12px">`;
+  (d.edges || []).forEach(e => {
+    if (!pos[e.a] || !pos[e.b]) return;
+    const sw = 1 + (e.weight / maxEdgeW) * 5;
+    const op = 0.25 + 0.55 * (e.weight / maxEdgeW);
+    svg += `<line x1="${pos[e.a].x.toFixed(1)}" y1="${pos[e.a].y.toFixed(1)}" x2="${pos[e.b].x.toFixed(1)}" y2="${pos[e.b].y.toFixed(1)}" stroke="var(--accent)" stroke-width="${sw.toFixed(1)}" opacity="${op.toFixed(2)}"/>`;
+  });
+  nodes.forEach(([code, w]) => {
+    const p = pos[code];
+    const r = 6 + (w / maxW) * 12;
+    const color = AXIS_COLOR[codeAxis(code)] || "#888";
+    svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${color}" opacity="0.85"/>`;
+    const labelX = cx + (p.x - cx) * 1.22, labelY = cy + (p.y - cy) * 1.22;
+    svg += `<text x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" font-size="9" fill="var(--ink-soft)" text-anchor="middle">${escapeHtml(label(code))}</text>`;
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+function renderEdgeTable(d, label) {
+  const edges = (d.edges || []).slice().sort((a, b) => b.weight - a.weight);
+  if (!edges.length) return `<p style="margin:4px 0">目前資料量太少，還算不出共現連結。</p>`;
+  let html = `<table style="margin:4px 0 12px"><thead><tr><th>連結（哪兩種認知/角色訊號常常一起出現）</th><th style="width:70px">強度</th></tr></thead><tbody>`;
+  edges.slice(0, 10).forEach(e => {
+    html += `<tr><td>${label(e.a)} <span style="opacity:.5">×</span> ${label(e.b)}</td><td class="pair">${e.weight}</td></tr>`;
+  });
+  return html + `</tbody></table>`;
+}
+
+db.ref(`${NS}/analysis/ena`).on("value", snap => {
+  const d = snap.val();
+  const el = $("enaPanel");
+  if (!d || !d.keyword) { el.textContent = "尚未產生分析（跑一次 test_tools/ena_pipeline.py 之後會顯示在這裡）"; return; }
+  const label = c => ENA_LABELS[c] || c;
+  const kw = d.keyword, lda = d.lda, agr = d.agreement;
+
+  let html = `<p style="font-weight:700">方法一：關鍵字啟發式編碼（v0）</p>`;
+  html += `<p>累計 <b>${kw.roundCount || 0}</b> 輪討論、<b>${kw.stanzaCount || 0}</b> 則發言被編碼、` +
+    `觸發 <b>${Object.keys(kw.nodeWeights || {}).length}</b> 種code、` +
+    `<b>${(kw.edges || []).length}</b> 條共現連結（產生於 ${fmtTime(kw.generatedAt)}）</p>`;
+  html += renderNetworkSVG(kw, label);
+  html += `<p style="font-size:11px;text-align:center;opacity:.7">圓點大小＝該code被觸發的次數，線條粗細＝共現強度，顏色對應軸：<span style="color:${AXIS_COLOR.game}">■遊戲設計</span> <span style="color:${AXIS_COLOR.ai}">■AI協作</span> <span style="color:${AXIS_COLOR.culture}">■文史普及</span> <span style="color:${AXIS_COLOR.role}">■角色</span></p>`;
+  html += renderEdgeTable(kw, label);
+
+  if (lda) {
+    html += `<p style="font-weight:700;margin-top:14px">方法二：LDA主題模型＋教師關鍵字比對（v0）</p>`;
+    if (lda.ldaMeta && lda.ldaMeta.skipped) {
+      html += `<p>${lda.ldaMeta.reason || "資料量不足，這次跳過"}</p>`;
+    } else {
+      html += `<p>觸發 <b>${Object.keys(lda.nodeWeights || {}).length}</b> 種code、` +
+        `<b>${(lda.edges || []).length}</b> 條共現連結` +
+        `（${lda.ldaMeta ? lda.ldaMeta.nTopics + "個主題，" + lda.ldaMeta.mappedTopics + "個成功對應到code" : ""}）</p>`;
+      html += renderEdgeTable(lda, label);
+    }
+  }
+
+  if (agr && agr.jaccard) {
+    const j = agr.jaccard;
+    const pct = j.avgJaccard === null ? "N/A" : (j.avgJaccard * 100).toFixed(0) + "%";
+    html += `<p style="font-weight:700;margin-top:10px">兩方法一致性</p>` +
+      `<p>Jaccard（整輪code集合重疊，粗略對照）：比對 <b>${j.comparedRounds}</b> 輪，平均 <b>${pct}</b>——` +
+      `${j.avgJaccard !== null && j.avgJaccard < 0.3 ? "目前兩條路標的code差異頗大，符合v0關鍵字表都還沒校準過的預期。" : "有一定的重疊。"}</p>`;
+    const kappaEntries = Object.entries(agr.kappaByCode || {}).filter(([, v]) => !v.skipped);
+    if (kappaEntries.length) {
+      html += `<p>Cohen's kappa（逐句二元比對，ncodeR常見門檻是kappa≥0.65）：</p>` +
+        `<table style="margin:4px 0"><thead><tr><th>Code</th><th style="width:80px">kappa</th></tr></thead><tbody>`;
+      kappaEntries.forEach(([code, v]) => {
+        const color = v.kappa >= 0.65 ? "var(--ok)" : "var(--warn)";
+        html += `<tr><td>${label(code)}</td><td class="pair" style="color:${color}">${v.kappa.toFixed(2)}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+    } else {
+      html += `<p style="font-size:12px">目前資料量太小，${Object.keys(agr.kappaByCode || {}).length}個code全部因為「至少一方全0或全1」算不出kappa——這是預期中的正常現象，等真實資料累積多了才會有意義的數字。</p>`;
+    }
+  }
+
+  // 過程內轉折點（楊老師2026-09-09重新定調的分析重點：哪個環節觸發轉折，不是橫斷比較）
+  const transitions = [];
+  Object.entries(kw.transitions || {}).forEach(([rid, ts]) => {
+    ts.forEach(t => transitions.push(t));
+  });
+  transitions.sort((a, b) => b.newConnections - a.newConnections);
+  if (transitions.length) {
+    html += `<p style="font-weight:700;margin-top:14px">🔍 過程內轉折點候選（哪一句話讓認知連結網路多長出了新連結）</p>`;
+    html += `<table style="margin-top:4px"><thead><tr><th style="width:50px">編號</th><th style="width:60px">新連結數</th><th>那句話</th></tr></thead><tbody>`;
+    transitions.slice(0, 6).forEach(t => {
+      html += `<tr><td class="pair">#${t.env}</td><td>${t.newConnections}</td><td style="font-size:12px">${escapeHtml(t.textPreview)}…</td></tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+
+  el.innerHTML = html;
+});
+
+db.ref(`${NS}/analysis/vertexUsage`).on("value", snap => {
+  const d = snap.val();
+  const el = $("vertexUsagePanel");
+  if (!d) { el.textContent = "尚未產生監控資料（跑一次 test_tools/vertex_usage_monitor.py 之後會顯示在這裡）"; return; }
+  let html = `<p>最近 <b>${d.windowHours}</b> 小時，專案 <code>${d.project}</code> 共 ` +
+    `<b>${d.totalRequests}</b> 次呼叫、<b style="color:${d.totalErrors > 0 ? 'var(--warn)' : 'var(--ok)'}">${d.totalErrors}</b> 次錯誤` +
+    `（更新於 ${fmtTime(d.generatedAt)}）</p>`;
+  const models = (d.byModel || []).slice().sort((a, b) => b.requests - a.requests);
+  if (models.length) {
+    html += `<table style="margin-top:4px"><thead><tr><th>模型／端點</th><th style="width:70px">次數</th><th style="width:70px">錯誤</th></tr></thead><tbody>`;
+    models.forEach(m => {
+      const isEmbed = m.model.includes("embedding");
+      html += `<tr><td>${isEmbed ? "🎯 " : ""}${m.model}</td><td class="pair">${m.requests}</td>` +
+        `<td class="pair" style="color:${m.errors > 0 ? 'var(--warn)' : 'inherit'}">${m.errors}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+    html += `<p style="font-size:11px;opacity:.7;margin-top:4px">🎯＝企劃收斂視覺化用的embedding模型（text-multilingual-embedding-002），其餘是同一個EDU專案下其他既有用途（作業批改等）的Gemini呼叫，混在一起看是正常的——這個專案本來就共用。</p>`;
+  }
+
+  const cr = d.credits;
+  if (cr && cr.ok && (cr.credits || []).length) {
+    html += `<p style="font-weight:700;margin-top:14px">💰 剩餘抵免額（移植自llm-ops，${cr.stale ? `<span style="color:var(--warn)">已${Math.round(cr.age_min)}分鐘沒更新，可能不是最新值</span>` : "最新"}）</p>`;
+    html += `<table style="margin-top:4px"><thead><tr><th>額度名稱</th><th style="width:110px">剩餘</th><th style="width:90px">燒錢速率</th><th style="width:80px">到期</th></tr></thead><tbody>`;
+    cr.credits.forEach(c => {
+      const left = `${c.sign || ""}${c.left.toLocaleString("zh-TW", {maximumFractionDigits: 2})} ${c.currency}`;
+      const burn = c.burn_per_hr ? `${c.sign || ""}${c.burn_per_hr.toLocaleString("zh-TW")}/hr` : "—";
+      html += `<tr><td style="font-size:12px">${c.name}</td><td class="pair">${left}</td><td class="pair">${burn}</td><td style="font-size:11px">${c.end || "—"}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+    html += `<p style="font-size:11px;opacity:.7;margin-top:4px">刻意不給「合計」——不同額度池子的適用範圍不一定都涵蓋Vertex，相加會顯示一個不對應真實可用預算的誤導數字（沿用llm-ops既有的設計原則）。要真的重新整理這裡的數字，需要一顆停在<code>console.cloud.google.com/billing/&lt;帳戶&gt;/</code>的登入分頁，跑<code>llm-ops/credits_api.py</code>。</p>`;
+  } else if (cr && !cr.ok) {
+    html += `<p style="font-size:12px;margin-top:10px">💰 抵免額資訊目前讀不到（${cr.error || cr.why || "llm-ops尚無記錄"}）——不影響上面的呼叫次數統計。</p>`;
+  }
+
+  el.innerHTML = html;
+});
+
+let latestRounds = {};
+db.ref(`${NS}/rounds`).on("value", snap => {
+  latestRounds = snap.val() || {};
+  renderAll(latestRounds);
+  // attach prompt listeners for any new rounds
+  Object.keys(latestRounds).forEach(id => {
+    if (promptCache[id]) return;
+    promptCache[id] = {};
+    db.ref(`${NS}/prompts/${id}`).on("value", psnap => {
+      const val = psnap.val() || {};
+      const byEnv = {};
+      Object.entries(val).forEach(([env, obj]) => {
+        byEnv[env] = Object.values(obj).sort((a,b) => a.t - b.t);
+      });
+      promptCache[id] = byEnv;
+      renderAll(latestRounds);
+    });
+  });
+});
+</script>
+<script src="js/w47_skills.js?v=202610210958"></script>
+<script>
+/* 目前上線（2026-10-21 楊老師要求）：讀 whgm/analysis/online/<課程>/<編號>，只算 4 分鐘內有心跳的人。
+   學生端心跳在 js/online_badge.js（各單元頁載入後才會開始寫入）；老師與測試編號不寫入。 */
+(function(){
+  var FRESH = 4*60000;
+  window.renderOnline = function(data){
+    var now = Date.now(), out = {}, ids = {};
+    ['47602','46582'].forEach(function(c){
+      var d = (data && data[c]) || {}, ks = Object.keys(d).filter(function(k){ var t = d[k] && d[k].t; return t && now - t < FRESH; });
+      out[c] = ks.length; ids[c] = ks.map(Number).sort(function(a,b){return a-b});
+      var el = document.getElementById('olN'+c); if (el) el.textContent = ks.length;
+    });
+    var SZ = {'47602':52,'46582':30};
+    ['47602','46582'].forEach(function(c){ var b = document.getElementById('olB'+c); if (b) b.style.width = Math.min(100, Math.round(out[c] / SZ[c] * 100)) + '%'; });
+    var H = window.__olHist = window.__olHist || []; H.push([now, out['47602'], out['46582']]); if (H.length > 90) H.shift();
+    var sp = document.getElementById('olSpark');
+    if (sp && H.length > 1) {
+      var mx = Math.max(5, Math.max.apply(null, H.map(function(r){ return Math.max(r[1], r[2]); })));
+      var pts = function(i){ return H.map(function(r, k){ return (k / (H.length - 1) * 150 + 5).toFixed(1) + ',' + (26 - r[i] / mx * 22).toFixed(1); }).join(' '); };
+      sp.innerHTML = '<polyline fill="none" stroke="#2f6b55" stroke-width="2" points="' + pts(1) + '"/><polyline fill="none" stroke="#2f6690" stroke-width="1.5" stroke-dasharray="3 2" points="' + pts(2) + '"/>';
+      sp.setAttribute('aria-label', '這次開啟後的上線人數走勢，文化遊戲松最高 ' + Math.max.apply(null, H.map(function(r){ return r[1]; })) + ' 位');
+    }
+    if (window.drawMx) window.drawMx();
+    var m = document.getElementById('olMeta'); if (m) m.textContent = '更新於 ' + new Date().toLocaleTimeString('zh-TW',{hour12:false}) + '（4 分鐘內有訊號才算；實線＝文化遊戲松、虛線＝遊戲設計學）';
+    var l = document.getElementById('olList');
+    if (l) l.textContent = (ids['47602'].length ? '文化遊戲松編號：' + ids['47602'].join('、') : '') + (ids['46582'].length ? (ids['47602'].length ? '　｜　' : '') + '遊戲設計學編號：' + ids['46582'].join('、') : '');
+    return out;
+  };
+  try {
+    db.ref(NS + '/analysis/online').on('value', function(s){ window.__olLast = s.val() || {}; window.renderOnline(window.__olLast); },
+      function(){ var m = document.getElementById('olMeta'); if (m) m.textContent = '讀不到上線資料'; });
+    setInterval(function(){ if (window.__olLast) window.renderOnline(window.__olLast); }, 30000);
+  } catch (e) { var m = document.getElementById('olMeta'); if (m) m.textContent = '讀不到上線資料'; }
+})();
+</script>
+<script src="js/teacher_mid.js?v=202610281925"></script>
+<script src="js/teacher_w11.js?v=202611251620"></script>
+<script src="js/teacher_usage.js?v=202612021555"></script>
+<script src="js/engage_wall.js?v=202612082345"></script>
+</body>
+</html>

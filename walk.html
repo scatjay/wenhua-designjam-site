@@ -1,20 +1,315 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>預覽登入</title>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>走讀 · 鯨骨碎片</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
-:root{color-scheme:light dark;--bg:#F4F6F5;--fg:#1F2A30;--a:#1F6F78;--mute:#5A6970}
-@media (prefers-color-scheme:dark){:root{--bg:#10171A;--fg:#E5ECEE;--a:#6FC3CB;--mute:#9AAAB0}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font:16px/1.7 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;padding:20px}
-main{width:100%;max-width:380px}h1{font-size:26px;margin:0 0 6px}p{color:var(--mute);margin:0 0 18px}
-button{min-height:52px;width:100%;border:0;border-radius:10px;background:var(--a);color:#fff;font:700 18px inherit;cursor:pointer}
-@media (prefers-color-scheme:dark){button{color:#0b1a1d}}
-button:disabled{opacity:.55;cursor:default}
-#msg{min-height:28px;margin-top:14px;color:var(--mute)}#err{min-height:28px;color:#B3392F;font-weight:700}
-@media (prefers-color-scheme:dark){#err{color:#FF8A80}}
-#out{position:fixed;top:8px;right:8px;min-height:44px;min-width:64px;width:auto;padding:6px 14px;background:transparent;border:2px solid var(--mute);color:var(--fg)}
-</style></head><body>
-<button id="out" type="button" hidden>登出</button>
-<main><h1>預覽登入</h1><p>請用你的 Google 帳號登入（和進學習單用同一個）。</p>
-<button id="go" type="button">用 Google 登入</button><div id="msg" role="status"></div><div id="err" role="alert"></div></main>
-<script>window.__SITE_PAGE="walk.html";</script>
-<script src="gate.js"></script></body></html>
+:root{--bg:#f7f2e8;--fg:#262019;--mute:#6c6254;--card:#fffdf7;--line:#ddd2bd;--acc:#b8402a;--acc2:#1f6f68;--blue:#2f6690;--chip:#efe6d2}
+@media (prefers-color-scheme:dark){:root:not(.lt){--bg:#0b0f12;--fg:#e8e4da;--mute:#9aa6b0;--card:#161d23;--line:#2c3943;--acc:#e0705a;--acc2:#4fd1bc;--blue:#7fb0d6;--chip:#26323b}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+.screen{max-width:520px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:6px 0 2px}h3{font-size:15px;margin:14px 0 4px}
+.sub{font-size:12.5px;color:var(--mute)}
+.btn{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;margin:10px 0}
+.btn.g{background:#fff;color:#222;border:1px solid var(--line)}
+.btn2{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;margin:4px 6px 4px 0;cursor:pointer}
+.btn2:active{background:var(--chip)}
+.inp,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;margin:4px 0}
+label{display:block;font-size:13px;margin-top:10px;font-weight:600}
+.msg{color:var(--acc);font-size:13px;min-height:1.2em;margin-top:6px}
+.avas{display:flex;flex-wrap:wrap;gap:6px}.ava{font-size:24px;border:2px solid transparent;border-radius:10px;background:var(--card);padding:2px 6px}.ava.on{border-color:var(--acc)}.ava.lock{opacity:.45}.cl-h{cursor:pointer}.cl-h:after{content:' ▾';opacity:.55;font-size:.8em}.cl-collapsed>*:not(.cl-h){display:none!important}.cl-collapsed>.cl-h:after{content:' ▸'}.cd{font-size:10px;font-weight:600;line-height:1}.gm{display:inline-block;text-decoration:none;margin-right:4px}.mapbtns{display:flex;flex-direction:column;gap:6px}.mapbtns .btn2{box-shadow:0 2px 0 var(--ink,#333)}.agimg{image-rendering:pixelated;border-radius:8px;vertical-align:middle;margin-right:6px;background:#f8e7be}.agbox{display:flex;align-items:center;gap:8px;margin:4px 0}.orgrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.orgm{width:76px;text-align:center;font-size:11px;line-height:1.25;opacity:.75}.orgm.on{opacity:1;font-weight:700}.orgm .agimg{margin:0}#navbar{display:none}#navbar.on{display:flex;align-items:center;gap:6px;position:fixed;left:8px;right:8px;bottom:calc(58px + env(safe-area-inset-bottom));z-index:2400;padding:6px 8px;border:2px solid var(--ink,#333);border-radius:12px;background:var(--card,#fff);color:var(--ink,#222);box-shadow:0 2px 0 var(--ink,#333)}#navbar .nbt{flex:1;min-width:0;font-size:13px;font-weight:700}
+.notice{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 0}
+#app{display:flex;flex-direction:column;height:100%}
+#hd{padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 6px;background:var(--card);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:13px}
+#banner{padding:5px 12px;background:var(--chip);font-size:13px}
+#body{flex:1;position:relative;min-height:0}
+#map{position:absolute;inset:0}
+#body{display:flex;flex-direction:column}
+.pane{position:relative!important;inset:auto!important;flex:1 1 0;min-height:0}
+#pane-map{padding:0!important;overflow:hidden;display:flex;flex-direction:column}
+#mapwrap{position:relative;flex:1;min-height:0}
+#mapbar{display:none;align-items:center;justify-content:space-between;padding:3px 10px;background:var(--lav);border-bottom:2.5px solid var(--ink);font-size:13px}
+#mapbar .btn2{padding:2px 10px;margin:0;font-size:12px}
+#pane-map.mini{flex:0 0 38%}
+#pane-map.mini #mapbar{display:flex}
+#mapwrap{position:relative}#btn-mapclose{position:absolute;left:10px;top:10px;z-index:700;padding:5px 12px;font-weight:700;background:var(--card);box-shadow:0 2px 0 var(--ink)}#pane-map.mini #btn-mapclose{display:none}
+#pane-map.mini.folded{flex:0 0 auto}
+#pane-map.mini.folded #mapwrap{display:none}
+.pane{position:absolute;inset:0;overflow:auto;padding:12px 14px 20px;background:var(--bg)}
+#nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#nav button{flex:1;padding:10px 0;border:0;background:none;font-size:13px}
+#nav button.on{color:var(--acc);font-weight:700;border-top:2px solid var(--acc)}
+.mapbtns{position:absolute;right:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:6px}
+.mapbtns button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px}
+.mapbtns .off{opacity:.45}
+#gps{position:absolute;left:8px;bottom:8px;z-index:500;background:var(--card);padding:2px 8px;border-radius:8px;font-size:11px}
+.stopdot{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:13px;border:2px solid #fff}
+.spr{display:inline-block;image-rendering:pixelated;background-repeat:no-repeat;vertical-align:bottom}
+.spr.walk{animation:wk .45s steps(1) infinite}
+@keyframes wk{0%{background-position:0 0}50%{background-position:calc(var(--w) * -1) 0}}
+.emo{display:inline-block;line-height:1}
+.mate{text-align:center;font-size:20px;line-height:1}.mate .spr{filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}.mate.me .spr{filter:drop-shadow(0 0 3px #2f6690) drop-shadow(0 2px 1px rgba(0,0,0,.35))}
+.btn2.on{border-color:var(--acc);font-weight:700}
+#qr-box{display:flex;justify-content:center;margin:12px 0 4px}#qr-box img{background:#fff;padding:6px;border-radius:8px;border:1px solid var(--line)}
+.leaflet-gl-layer canvas{image-rendering:pixelated}
+body.st-toy .leaflet-gl-layer canvas,body.st-ink .leaflet-gl-layer canvas,body.st-night .leaflet-gl-layer canvas{image-rendering:auto}
+.sicon{position:relative;width:44px;height:48px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.sicon b{position:absolute;top:0;right:2px;min-width:16px;height:16px;line-height:16px;background:#2a2a3e;color:#fff;font-size:11px;border-radius:2px;padding:0 3px}
+.sicon.done b{background:#2f7d4f}
+/* 遊戲美術：像素風格下，介面也用硬邊框與階梯陰影（取自角色的深藍描邊色） */
+body.st-pixel .card,body.st-pixel .npc,body.st-pixel .bub,body.st-pixel .task,body.st-pixel .btn2,body.st-pixel .btn,body.st-pixel .inp,body.st-pixel select,body.st-pixel .rk,body.st-pixel .ocard,body.st-pixel .notice{border-radius:2px;border:2px solid #2a2a3e;box-shadow:3px 3px 0 #2a2a3e}
+body.st-pixel .btn2:active,body.st-pixel .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2a3e}
+body.st-pixel #hd,body.st-pixel #nav{border-color:#2a2a3e;border-width:0 0 3px 0}
+body.st-pixel #nav{border-width:3px 0 0 0}
+body.st-pixel .chip{border-radius:2px;border:2px solid #2a2a3e}
+/* 風格包：只動地圖色調與少數強調色 */
+body.raster.st-toy .leaflet-tile-pane{filter:saturate(1.35) hue-rotate(-10deg) brightness(1.06) contrast(.92) blur(.3px)}
+body.st-toy .mate .spr{filter:drop-shadow(0 3px 2px rgba(120,60,20,.45))}
+body.raster.st-ink .leaflet-tile-pane{filter:sepia(.8) saturate(.8) contrast(.95) brightness(1.04)}
+body.raster.st-night .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+body.st-night #hd{background:#3b3360!important;color:#fff!important}
+body.st-night #banner{background:#2d2750!important;color:#fff!important}
+body.st-night #hd-score{background:#fff;color:#2a2438}
+body.st-night #mapbar{background:#2d2750;color:#fff}
+body.st-night .mapbtns button,body.st-night #gps{background:#fff;color:#2a2438}.mate b{display:block;font-size:10px;background:var(--card);color:var(--fg);border-radius:6px;padding:0 4px;margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.card.big{font-size:18px;text-align:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.chip{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card)}.chip.cur{border:2px solid var(--acc)}.chip.half{background:var(--chip)}.chip.ok{background:var(--acc2);color:#fff}
+.npc{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc2);border-radius:10px;padding:10px 12px;margin:8px 0}
+.nhd{display:flex;align-items:center;gap:8px;margin-bottom:4px}.npclog{max-height:200px;overflow-y:auto}.mbti{border-radius:10px;padding:6px 9px;margin:4px 0 6px;font-size:13px}.skinav{font-size:30px;line-height:1;display:inline-block}.skins{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.skinb{border:2px solid var(--ink,#333);border-radius:12px;background:var(--card,#fff);color:var(--ink,#222);padding:4px 8px;font-size:12px;cursor:pointer;min-width:68px}.skinb.on{background:var(--acc2,#cfe8d4);box-shadow:0 2px 0 var(--ink,#333)}.skinb.lock{opacity:.8}.skinb:disabled{opacity:.45}#nav button{white-space:nowrap}.bub.me{background:var(--chip);margin-left:40px;text-align:right}.npcin{display:flex;gap:6px;margin-top:6px}.npcin .inp{flex:1;min-width:0}.nava{font-size:26px}
+.bub{background:var(--chip);border-radius:10px;padding:7px 10px;margin:5px 0;font-size:14px}.bub.clue{border-left:3px solid var(--acc)}.bub.hint{border-left:3px solid var(--blue)}.bub.done{border-left:3px solid var(--acc2)}.bub.reward{border-left:3px solid #c08a1e}.bub.dim{opacity:.6}
+.task{border-top:1px solid var(--line);padding:8px 0}.task.done{opacity:.6}.task .tt{font-weight:600}.task.bonus .tt{font-weight:500}
+.tag{display:inline-block;font-size:11px;background:var(--chip);border-radius:99px;padding:0 7px}
+.ocard{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:4px 0;background:var(--chip)}
+.ocard button{width:32px;height:30px;margin-left:4px}.src{font-style:normal;font-size:11px;border-radius:99px;padding:0 6px;background:#e9d9bf;color:#5a3d12}.src.f{background:#cfe0f0;color:#1d4468}
+.mem{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.mava{font-size:26px}
+.rk{display:flex;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:5px 0;background:var(--card)}.rk.me{border-color:var(--acc)}.rk .n{width:24px;font-weight:700}.rk .nm{flex:1}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 56px);transform:translateX(-50%);max-width:90%;background:#222;color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;z-index:2000}
+details summary{cursor:pointer;font-size:13px}
+.bname span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:700;font-size:13px;color:#2a2438;background:rgba(255,250,242,.82);border:2px solid #3b3350;border-radius:99px;padding:0 8px;box-shadow:0 2px 0 #3b3350;pointer-events:none}
+body.st-night .bname span{background:rgba(30,24,50,.85);color:#e8ddff;border-color:#e8ddff;box-shadow:0 2px 0 #000}
+.cert{background:var(--sun)!important;border-width:3px!important}
+/* cute-theme：整體更可愛——粉彩底、厚描邊、圓角貼紙感、彈跳動畫（描邊色取自像素角色的深藍） */
+:root{--bg:#fff4e6;--fg:#3b3350;--mute:#8a7d98;--card:#fffaf2;--line:#f0d9c0;--acc:#ff7a8a;--acc2:#58c4b5;--blue:#6aa7ff;--chip:#ffe6d0;--ink:#3b3350;--mint:#c9f1e6;--lav:#e4dcff;--sun:#ffe28a}
+@media (prefers-color-scheme:dark){:root{--bg:#241f33;--fg:#f4ecff;--mute:#b8aacb;--card:#322a47;--line:#4b4068;--acc:#ff8fa0;--acc2:#6fd6c6;--blue:#8dbaff;--chip:#3d3356;--ink:#120f1d;--mint:#24463f;--lav:#403566;--sun:#6b5a22}}
+body{font-family:'Huninn','Noto Sans TC',system-ui,sans-serif;background:var(--bg)}
+h1,h2{letter-spacing:.02em}
+.btn,.btn2,.inp,select,.card,.npc,.task,.rk,.ocard,.notice,.chip,.bub{border:2.5px solid var(--ink)!important;border-radius:16px!important;box-shadow:0 3px 0 var(--ink)!important}
+.btn{background:var(--acc)!important;color:#fff!important;font-size:16px;border-radius:99px!important}
+.btn.g{background:var(--card)!important;color:var(--fg)!important}
+.phg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.phi{margin:0;font-size:11px}.phi img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}.phi.big{grid-column:1/-1}.phi.big img{aspect-ratio:auto}.phi figcaption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn2{border-radius:99px!important;padding:7px 14px;transition:transform .12s}
+.btn2:active,.btn:active{transform:translateY(3px)!important;box-shadow:0 0 0 var(--ink)!important}
+.btn2.on{background:var(--sun)!important}
+.card,.npc,.notice{background:var(--card)}
+.task{border-top:0!important;box-shadow:none!important;border-radius:12px!important;margin:6px 0;padding:8px 10px;background:var(--card)}
+.task.done{background:var(--mint);opacity:1}
+.task.done .tt{text-decoration:none}
+.task.bonus{background:var(--lav)}
+.tag{background:var(--sun);color:var(--ink);border:2px solid var(--ink);font-weight:700}
+.npc{border-left-width:2.5px!important;background:linear-gradient(135deg,var(--card),var(--lav))}
+.nhd{gap:10px}.nava{width:46px;height:46px;border-radius:50%;background:var(--sun);border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:26px;animation:bob 2.4s ease-in-out infinite}
+.bub{position:relative;background:var(--card)!important;box-shadow:0 2px 0 var(--ink)!important;margin:8px 0 8px 14px}
+.bub::before{content:'';position:absolute;left:-9px;top:12px;width:12px;height:12px;background:var(--card);border-left:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg)}
+.bub.clue{background:var(--sun)!important}.bub.clue::before{background:var(--sun)}
+.bub.hint{background:#dcebff!important}.bub.hint::before{background:#dcebff}
+.bub.done{background:var(--mint)!important}.bub.done::before{background:var(--mint)}
+.bub.reward{background:#ffd9e6!important}.bub.reward::before{background:#ffd9e6}
+.bub.dim{opacity:.7}
+/* 淺色底的對話框（提示、獎勵、隱藏線索）一律用深色字，深色模式也看得清楚 */
+.bub.hint,.bub.reward{color:#2a2438!important}.bub.secret{background:#fff3c4!important;color:#3b2f00!important}.bub.secret::before{background:#fff3c4!important}.bub.hint a,.bub.reward a{color:#1d4f91}
+#hd{background:var(--acc)!important;color:#fff;border-bottom:3px solid var(--ink)!important;font-size:14px;padding-bottom:8px}
+#hd{gap:6px;align-items:center}#hd-team{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hd-score{flex:0 0 auto;white-space:nowrap;font-size:12px}
+#hd .hd-lo{flex:0 0 auto;background:#c0392b!important;color:#fff!important;border:2px solid var(--ink)!important;border-radius:99px!important;box-shadow:0 2px 0 var(--ink)!important;font-size:12px;font-weight:800;padding:1px 9px!important;white-space:nowrap}
+#hd .fb-open{flex:0 0 auto;white-space:nowrap;background:#fff!important;color:var(--ink)!important;border:2px solid var(--ink)!important;border-radius:99px!important;box-shadow:0 2px 0 var(--ink)!important;font-size:12px}
+#hd-score{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:0 10px;font-weight:700}
+#banner{background:var(--sun)!important;color:var(--ink);border-bottom:3px solid var(--ink);font-size:13px}
+#nav{background:var(--card)!important;border-top:3px solid var(--ink)!important}
+#nav button{font-size:12px;padding:6px 0 8px;font-family:inherit}
+#nav button.on{color:var(--acc)!important;border-top:0!important;font-weight:700}
+#nav button.on::first-line{font-size:15px}
+#nav button.on{animation:hop .5s}
+.chip{width:36px;height:36px;border-radius:50%!important;font-weight:700}
+.chip.cur{background:var(--sun)}.chip.ok{background:var(--acc2)!important;color:#fff}
+.mapbtns button{border:2.5px solid var(--ink)!important;box-shadow:0 3px 0 var(--ink)!important}
+#gps{border:2px solid var(--ink);font-size:11px}
+.rk{background:var(--card)}.rk.me{background:var(--sun)}
+.rk .n{width:34px;text-align:center;flex:0 0 auto}.rk .sc{white-space:nowrap}
+.mate b{border:2px solid var(--ink);border-radius:99px;padding:0 7px;font-size:11px;background:#fff;color:var(--ink)}
+.mate .spr{animation:bob 1.8s ease-in-out infinite}
+.mate.me b{background:var(--sun)}
+.sicon img{animation:float 2.2s ease-in-out infinite}
+.sicon b{border:2px solid var(--ink);border-radius:99px;background:var(--acc)!important}
+.sicon.done b{background:var(--acc2)!important}
+#toast{background:#fff!important;color:var(--ink)!important;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-size:14px}
+.ava{border:2.5px solid var(--ink)!important;border-radius:14px!important;background:var(--card)}.ava.on{background:var(--sun)!important;transform:translateY(-3px)}
+.avas{gap:8px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+.cf{position:fixed;z-index:3500;font-size:22px;pointer-events:none;animation:cfly 1.1s ease-out forwards}
+@keyframes cfly{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(var(--r))}}
+#morph-wrap{text-align:center;margin:6px 0}#morph{display:block;margin:0 auto;border:0;border-radius:0;background:transparent;cursor:pointer;max-width:100%;height:auto}   /* 動畫背景透明，和頁面底色一致；置中 */
+.login-hero{text-align:center;font-size:44px;margin:6px 0}
+body.st-pixel #hd,body.st-pixel #nav{border-width:3px 0 0 0}
+@media (prefers-color-scheme:dark){#banner{color:#fff4d6}.tag{color:#fff}#hd-score{color:#120f1d}}
+.mate.me b{background:#ffe28a!important;color:#2a2438!important}
+.mate b{color:#2a2438!important;background:#fff!important}
+/* /cute-theme */
+/* 手機介面優化（1029）：點擊區至少 44px、字至少 12px。量測：test_tools/walk_ui_audit.py */
+.btn,.btn2,button.chip,.inp,select{min-height:44px}
+button.chip{min-width:44px}
+/* 地圖右上角按鈕：地圖控制（🎯回到關卡、📍我的位置）與 👥隊友開關原本都釘在右上角、疊在一起（手機回報 11/4）。控制鈕改成直排的圓形圖示鈕，隊友開關排在它們下方 */
+.leaflet-control.mapbtns{position:relative!important;right:auto!important;top:auto!important;display:flex;flex-direction:column;gap:6px}
+.leaflet-control.mapbtns button,#mapwrap>.mapbtns button{width:44px!important;height:44px!important;min-width:44px;padding:0!important;border-radius:50%!important;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}
+#mapwrap>.mapbtns{top:112px;right:16px}
+/* 隊員列：頭像｜資訊（可縮、不被按鈕擠）｜按鈕（一行、不換行）。資訊分三行：名字、角色、狀態；狀態的每一段不會被拆開（手機回報 11/4） */
+/* 排行榜隊名旁的班級標籤：另起一行、小字，不跟隊名擠在同一行 */
+.rk .nm{min-width:0}.clstag{display:block;font-size:12px;font-weight:600;color:var(--mute);line-height:1.35;margin-top:1px}
+.mem{gap:10px}.mem .mava{flex:0 0 auto}.minfo{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.35}.minfo b{overflow-wrap:anywhere}.minfo .nw{white-space:nowrap}.mem .btn2,.mem .gm{flex:0 0 auto;white-space:nowrap;min-height:40px;padding:4px 12px;font-size:13px}
+/* 地圖上的名牌：標記容器只有 48px 寬，名字會被擠成 2、3 行。改成單行、依名字長度撐寬、置中在頭像下方，太長才用 … 截斷（手機回報 11/4） */
+.mate b{display:block!important;width:max-content;max-width:150px;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;position:relative;left:50%;transform:translateX(-50%);margin-top:3px!important;padding:1px 10px!important;line-height:1.4;font-size:12px!important;font-weight:700;letter-spacing:.2px}
+/* 站點圓圈：有定位時第二行會顯示距離；圓圈固定高度會讓小字溢出、壓到下面的標題（桌面版回報 11/4）。改成隨內容長高的膠囊 */
+.chips .chip{height:auto!important;min-height:44px;width:auto!important;min-width:48px;padding:4px 9px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;border-radius:24px!important}.chips .chip br{display:none}.chips .chip .cd{display:block;font-size:11px;font-weight:600;white-space:nowrap;opacity:.85}
+#hd button{min-height:44px;min-width:44px;padding:0 12px}
+#nav button{min-height:56px;font-size:14px}
+#mapbar .btn2{min-height:44px;padding:0 14px;font-size:13px}
+.mapbtns button{min-width:44px;min-height:44px}
+.ocard button{width:44px;height:44px}
+.tag,.src,#gps,.sicon b,.phi,.mate b{font-size:12px}
+:root.dk{--bg:#0b0f12;--fg:#e8e4da;--mute:#9aa6b0;--card:#161d23;--line:#2c3943;--acc:#e0705a;--acc2:#4fd1bc;--blue:#7fb0d6;--chip:#26323b}
+body.dk.st-night #hd{background:#05080a!important}body.dk.st-night #banner{background:#0f1a22!important}body.dk.st-night #mapbar{background:#0f1a22}
+body.dk.raster .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+.mate .spr:not(.walk),.sicon img{animation:none}
+body.eco *,body.eco *::before,body.eco *::after{animation:none!important;transition:none!important}
+/* 角色主題：登入畫面（首頁）六種風格，隨上次選的角色而變 */
+#screen-login[data-home]{background:var(--hb);color:var(--hf);border-radius:18px;padding:12px 16px 16px}
+#screen-login[data-home] .sub,#screen-login[data-home] .notice{color:var(--hf)}
+#screen-login[data-home] .notice{background:rgba(127,127,127,.16);border-color:var(--ha)!important}
+#screen-login[data-home] .btn:not(.g){background:var(--ha)!important;color:var(--hbt)!important;border:var(--hbd)!important;border-radius:var(--hr)!important;box-shadow:var(--hsh)!important;font-weight:800}
+#screen-login[data-home] h1{font-family:var(--hff);letter-spacing:var(--hls);text-shadow:var(--hts)}
+#screen-login[data-home] .btn2{background:transparent;color:var(--hf);border:1.5px solid var(--ha)!important}
+#screen-login[data-home=fire]{--hb:linear-gradient(180deg,#3a140c,#5a2314);--hf:#fff1e6;--ha:#ff8a5c;--hbt:#1b0a05;--hbd:3px solid #fff1e6;--hr:4px;--hsh:4px 4px 0 #1b0a05;--hff:inherit;--hls:.12em;--hts:3px 3px 0 #b8321f}
+#screen-login[data-home=ocean]{--hb:linear-gradient(180deg,#e6f4ff,#bfe3ff);--hf:#0e2a47;--ha:#1f6fc4;--hbt:#ffffff;--hbd:0 solid transparent;--hr:999px;--hsh:0 4px 14px rgba(31,111,196,.35);--hff:inherit;--hls:.02em;--hts:none}
+#screen-login[data-home=forest]{--hb:#eef3e4;--hf:#1d3b24;--ha:#2f6b3a;--hbt:#ffffff;--hbd:1.5px solid #1d3b24;--hr:6px;--hsh:none;--hff:'Noto Serif TC',serif;--hls:.06em;--hts:none}
+#screen-login[data-home=sakura]{--hb:linear-gradient(180deg,#fff0f6,#ffd9e8);--hf:#5a1f3d;--ha:#c2327a;--hbt:#ffffff;--hbd:2px dotted #fff;--hr:22px;--hsh:0 4px 0 #8a1f57;--hff:inherit;--hls:.04em;--hts:2px 2px 0 #ffd0e6}
+#screen-login[data-home=night]{--hb:radial-gradient(circle at 20% 15%,#ffffff22 0 1.5px,transparent 2px),radial-gradient(circle at 75% 30%,#ffffff22 0 1.5px,transparent 2px),radial-gradient(circle at 40% 70%,#ffffff1a 0 1.5px,transparent 2px),#14102a;--hf:#ece6ff;--ha:#b79bff;--hbt:#14102a;--hbd:0 solid transparent;--hr:10px;--hsh:0 0 14px #b79bff;--hff:inherit;--hls:.1em;--hts:0 0 10px #b79bff}
+#screen-login[data-home=sun]{--hb:#fff3b8;--hf:#2b2100;--ha:#ffb300;--hbt:#2b2100;--hbd:3px solid #2b2100;--hr:12px;--hsh:4px 4px 0 #2b2100;--hff:inherit;--hls:.02em;--hts:2px 2px 0 #ffd54a}
+.nblurb{background:var(--chip);border-radius:10px;padding:8px 10px;margin:4px 0 6px;font-size:13px;line-height:1.5}.nblurb .sub{margin:2px 0}
+.nava-img{width:100%;height:100%;border-radius:50%;image-rendering:pixelated;object-fit:cover;display:block}.stk-img{width:100%;height:100%;border-radius:11px;image-rendering:pixelated;object-fit:cover;display:block}.scene{display:block;width:min(100%,360px);margin:6px auto;image-rendering:pixelated;border-radius:8px}
+.stk-grid{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}.stk{width:84px;text-align:center;font-size:11px;line-height:1.25}.stk-i{width:64px;height:64px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:36px;background:#fff;border:5px solid #fff;border-radius:16px;box-shadow:0 2px 6px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08)}.stk.seal .stk-i{border-radius:50%;background:#e8eefc}.stk-n{font-weight:700}.stk-d{opacity:.65;font-size:10px}.stk.empty{opacity:.5}.stk.empty .stk-i{background:rgba(0,0,0,.18);box-shadow:inset 0 2px 5px rgba(0,0,0,.35);color:#fff}.stk.new .stk-i{animation:stkpeel 1s ease-out}@keyframes stkpeel{0%{transform:rotate(-14deg) translateY(-18px) scale(1.25);opacity:0}60%{transform:rotate(5deg) scale(1.08);opacity:1}100%{transform:none}}</style>
+</head>
+<body>
+<div id="toast" hidden></div>
+<div id="phm" hidden style="position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center">
+  <div style="background:var(--card);color:var(--fg,inherit);width:100%;max-width:520px;max-height:85vh;overflow:auto;border-radius:14px 14px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))">
+    <div style="position:sticky;top:-14px;margin:-14px -16px 6px;padding:10px 16px;background:var(--card);border-bottom:2px solid var(--line);display:flex;align-items:center;gap:8px;z-index:2"><b>🖼 同隊照片牆</b> <span class="sub" style="flex:1">點一下放大</span><button class="btn" id="ph-x" style="margin:0;padding:6px 14px;font-weight:800">✕ 關閉</button></div>
+    <div id="ph-grid" class="phg"></div>
+    <div style="display:flex;gap:8px"><button class="btn g" id="ph-ref" style="margin:6px 0">重新整理</button><button class="btn" id="ph-close" style="margin:6px 0">關閉</button></div>
+  </div>
+</div>
+<div id="fbm" hidden style="position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center">
+  <div style="background:var(--card);width:100%;max-width:520px;border-radius:14px 14px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))">
+    <b>回報問題或建議</b>
+    <select id="fb-type" class="inp"><option value="bug">🐞 有東西壞了／怪怪的</option><option value="idea">💡 我有建議</option><option value="content">📜 內容或史實有疑問</option><option value="gps">📍 定位或位置不準</option></select>
+    <textarea id="fb-tx" class="inp" rows="4" placeholder="發生什麼事？在哪個畫面？（系統會自動附上你的位置與裝置資訊，不含姓名）"></textarea>
+    <div class="msg" id="fb-msg"></div>
+    <div style="display:flex;gap:8px"><button class="btn" id="fb-send" style="margin:6px 0">送出</button><button class="btn g" id="fb-close" style="margin:6px 0">取消</button></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-login">
+  <div id="morph-wrap"><canvas id="morph" aria-label="校園像素場景，會變成進入遊戲的 QR Code"></canvas><div class="sub" id="morph-hint">點一下運鏡成 QR，朋友掃了就能加入</div></div>
+  <h1 style="text-align:center">走讀 · 鯨骨碎片</h1>
+  <div class="sub">文化遊戲松走讀：先在校園練習，11/14 到台文館</div>
+  <div class="notice">登入只用來讓你回來時還是同一個人。你的姓名、電子郵件不會寫進遊戲資料；遊戲裡只有你自己取的暱稱。位置只在走讀期間分享給同隊與老師，結束後清除。</div>
+  <button class="btn" id="btn-google">用 Google 帳號登入</button>
+  <button class="btn g" id="btn-test" hidden>測試模式（不登入）</button>
+  <div class="msg" id="login-msg"></div>
+  <div id="qr-box" hidden></div>
+  <p style="text-align:center"><button class="btn2 fb-open">⚑ 登入有問題？回報給老師</button> <button class="btn2 lang"></button></p>
+</div>
+
+<div class="screen" id="screen-vf" hidden>
+  <h1>輸入你的信封編號</h1>
+  <div class="sub">就是文化遊戲松／遊戲設計學信封上的數字（1–52 或 101–130）。系統會核對這個編號有沒有和你的 Google 帳號綁在一起（之前學習單綁定過的就是同一個）。</div>
+  <label>信封編號</label><input id="vf-env" class="inp" type="number" inputmode="numeric" min="0" max="99" placeholder="例：17">
+  <button class="btn" id="vf-go">確定</button>
+  <div class="msg" id="vf-msg"></div>
+  <p style="text-align:center"><button class="btn2 fb-open">⚑ 進不去？回報給老師</button> <button class="btn2 lo">登出，換帳號</button> <button class="btn2 lang"></button></p>
+</div>
+
+<div class="screen" id="screen-ob" hidden>
+  <h1>加入隊伍</h1>
+  <label>暱稱（不是真實姓名）</label>
+  <input class="inp" id="ob-nick" maxlength="12" placeholder="例：阿凱">
+  <label>角色頭像</label>
+  <div class="avas" id="ob-ava"></div>
+  <label>你的系（只用來分隊）</label>
+  <select id="ob-dept"></select>
+  <label>班級（可不選）</label>
+  <select id="ob-cls"><option value="">不選</option><option>一甲</option><option>一乙</option><option>一丙</option><option>一丁</option><option>二甲</option><option>二乙</option><option>二丙</option><option>二丁</option><option>三</option><option>四</option></select>
+  <label>有朋友開了房？輸入房碼（沒有就留空，系統自動幫你分隊）</label>
+  <input class="inp" id="ob-code" maxlength="4" placeholder="4 碼房碼">
+  <div class="notice">系與班只在分隊的這一刻使用，不會存成你個人的資料；隊伍只留一個標籤。遊戲裡的對話、答案與位置會記錄下來，用於這次走讀與教學，記錄只以暱稱與編號處理。</div>
+  <label style="font-weight:400"><input type="checkbox" id="ob-ok"> 我了解並同意</label>
+  <button class="btn" id="ob-go">開始</button>
+  <div class="msg" id="ob-msg"></div>
+</div>
+
+<div id="app" hidden>
+  <div id="hd"><b id="hd-team">—</b><span id="hd-score">—</span><button class="fb-open" title="回報問題或建議" style="padding:0 8px">⚑ 回報</button><button class="lo hd-lo" title="登出，換別的 Google 帳號">🚪 登出</button></div>
+  <div id="banner"></div>
+  <div id="goal" style="display:none;cursor:pointer;padding:7px 12px;background:#2f6690;color:#fff;font-weight:700;font-size:14px;line-height:1.4"></div>
+  <div id="body">
+    <div class="pane" id="pane-map">
+      <div id="mapbar"><span>🗺 地圖</span><button id="btn-fold" class="btn2">收合 ▴</button></div>
+      <div id="mapwrap"><button id="btn-mapclose" class="btn2" title="把地圖收起來，看任務">▾ 收合地圖</button>
+        <div id="map"></div>
+        <div class="mapbtns"><button id="btn-mates" title="顯示或隱藏隊友" aria-label="顯示或隱藏隊友">👥</button></div>
+        <div id="gps">定位中…</div>
+      </div>
+    </div>
+    <div class="pane" id="pane-task" hidden></div>
+    <div class="pane" id="pane-hq" hidden></div>
+    <div class="pane" id="pane-team" hidden></div>
+    <div class="pane" id="pane-rank" hidden></div>
+    <div class="pane" id="pane-home" hidden></div>
+  </div>
+  <div id="nav"><button data-v="map" class="on">🗺 地圖</button><button data-v="task">🧩 任務</button><button data-v="hq">🏢 簡報室</button><button data-v="team">👥 隊伍</button><button data-v="rank">🏆 排行</button><button data-v="home" id="nav-home" hidden>🏠 房間</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/walk_morph.js?v=202610282215"></script>
+<script src="js/walk_themes.js?v=202610290640"></script>
+<script src="js/walk_morph3d.js?v=202610290630"></script>
+<script src="art/walk_assets.js?v=202611081750"></script>
+<script src="js/walk_route.js?v=202611041210"></script>
+<script src="js/walk_route_tw.js?v=202611031235"></script>
+<script src="js/walk_npc_types.js?v=202610282256"></script>
+<script src="js/walk_npc_drama.js?v=202611031235"></script>
+<script src="js/walk_npc_blurbs.js?v=202610290830"></script>
+<script src="js/walk_sfx.js?v=202610290840"></script>
+<script src="js/walk_pet.js?v=202611041210"></script>
+<script src="js/walk_agents.js?v=202611081730"></script>
+<script src="js/walk_agent_skills.js?v=202610291030"></script>
+<script src="js/walk_sprites.js?v=202610282215"></script>
+<script src="js/walk_i18n_id.js?v=202611041400"></script>
+<script src="js/walk.js?v=202611140040"></script>
+<script src="js/walk_i18n.js?v=202611031045"></script>
+</body>
+</html>

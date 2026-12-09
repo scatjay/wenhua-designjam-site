@@ -1,0 +1,52 @@
+/* W14 投入狀況分頁（teacher.html #tabEng）。沿用 teacher.html 的 token；暗色只套在這個分頁內，由分頁內的按鈕切換。 */
+#tabEng{--accent:#c2711f;--eg-ok:#2e8b57;--eg-ok-bg:#dff1e6;--eg-imp:#d9480f;--eg-imp-bg:#ffe3d3;--eg-low:#3b5bdb;--eg-low-bg:#dfe6ff;--eg-none:#6b7280;--eg-none-bg:#eceae4;--eg-card:#8a6a00;--eg-card-bg:#fff0b3}
+#tabEng[data-theme="dark"]{--bg:#17160f;--panel:#23211a;--ink:#f1ede0;--ink-soft:#b7b09c;--line:#3d3a2e;--accent:#e8a35a;--eg-ok:#5ed38d;--eg-ok-bg:#1f3a2a;--eg-imp:#ff9a62;--eg-imp-bg:#4a2614;--eg-low:#8ea2ff;--eg-low-bg:#242c55;--eg-none:#a3a79d;--eg-none-bg:#2e2d26;--eg-card:#ffd84d;--eg-card-bg:#4a3c08;background:var(--bg);color:var(--ink);border-radius:12px;padding:10px}
+#tabEng .egctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 8px}
+#tabEng .egctl label{font-size:13px;color:var(--ink-soft);display:flex;gap:6px;align-items:center}
+#tabEng select,#tabEng input[type=date],#tabEng button.egb{font:inherit;font-size:14px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer}
+#tabEng button:focus-visible,#tabEng .egcell:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+#tabEng .egmeta{font-size:12px;color:var(--ink-soft);margin:0 0 10px;display:flex;gap:14px;flex-wrap:wrap}
+#tabEng .egbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px}
+#tabEng .egalerts{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;max-height:176px;overflow-y:auto}
+#tabEng .egal{display:flex;gap:10px;align-items:flex-start;background:var(--eg-imp-bg);border:1px solid var(--eg-imp);border-left-width:6px;border-radius:10px;padding:8px 10px;font-size:14px}
+#tabEng .egal.low{background:var(--eg-low-bg);border-color:var(--eg-low)}
+#tabEng .egal.stale{background:var(--eg-none-bg);border-color:var(--eg-none)}
+#tabEng .egal b{white-space:nowrap}#tabEng .egal .msg{flex:1}
+#tabEng .egal button{padding:0 8px;line-height:24px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+#tabEng .egstack{display:flex;height:26px;border-radius:8px;overflow:hidden;background:var(--eg-none-bg)}
+#tabEng .egstack span{display:block;height:100%;transition:width .5s}
+#tabEng .eglegend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin:8px 0 4px}
+#tabEng .eglegend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+#tabEng .egprog{font-size:14px;font-weight:700}
+#tabEng .eglayout{display:flex;gap:14px;align-items:flex-start}
+#tabEng .egwall{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+#tabEng .egcell{position:relative;border:2px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;min-height:68px;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+#tabEng .egcell .no{font-size:15px;font-weight:800}#tabEng .egcell .ic{font-size:18px;line-height:1.1}#tabEng .egcell .sm{font-size:11px;color:var(--ink-soft)}
+#tabEng .egcell.test::after{content:"測";position:absolute;top:2px;right:4px;font-size:10px;color:var(--ink-soft)}
+#tabEng .s-ok{background:var(--eg-ok-bg);border-color:var(--eg-ok)}#tabEng .s-ok .ic{color:var(--eg-ok)}
+#tabEng .s-impatient{background:var(--eg-imp-bg);border-color:var(--eg-imp)}#tabEng .s-impatient .ic{color:var(--eg-imp)}
+#tabEng .s-low{background:var(--eg-low-bg);border-color:var(--eg-low)}#tabEng .s-low .ic{color:var(--eg-low)}
+#tabEng .s-none{background:var(--eg-none-bg);border-color:var(--line)}#tabEng .s-none .ic{color:var(--eg-none)}
+#tabEng .s-card{background:var(--eg-card-bg);border-color:var(--eg-card)}#tabEng .s-card .ic{color:var(--eg-card)}
+#tabEng .egcell.sel{box-shadow:0 0 0 3px var(--accent)}
+#tabEng .egcell.flash{animation:egflash 1.4s ease-out 1}
+@keyframes egflash{0%{transform:scale(1.18);box-shadow:0 0 0 6px var(--accent)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){#tabEng .egcell.flash{animation:none;outline:3px solid var(--accent)}}
+#tabEng .egside{width:300px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;position:sticky;top:8px}
+#tabEng .egside[hidden]{display:none}
+#tabEng .egside h3{font-size:17px;margin:0 0 8px}#tabEng .egside dt{color:var(--ink-soft);font-size:12px;margin-top:8px}#tabEng .egside dd{margin:0;font-size:14px}
+#tabEng .egside .egx{position:absolute;top:6px;right:8px;padding:0 9px;font-size:18px}
+#tabEng h2.egh{font-size:16px;margin:18px 0 8px}
+#tabEng .egk{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+#tabEng .egk div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:120px}
+#tabEng .egk b{font-size:26px;display:block;color:var(--accent)}
+#tabEng .egtbl{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel);font-variant-numeric:tabular-nums}
+#tabEng .egtbl th,#tabEng .egtbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#tabEng .egtbl th{font-size:12px;color:var(--ink-soft)}
+#tabEng .egbar{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--eg-none-bg);min-width:120px}#tabEng .egbar i{display:block}
+#tabEng .egscroll{overflow-x:auto}
+@media (max-width:700px){
+  #tabEng .egwall{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+  #tabEng .eglayout{display:block}
+  #tabEng .egside{position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;border-radius:14px 14px 0 0;max-height:60vh;overflow:auto;z-index:5;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+}

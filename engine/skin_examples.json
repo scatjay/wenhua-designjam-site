@@ -1,0 +1,71 @@
+[
+ {
+  "game": "rhythm",
+  "title": "夜市裡敲三場鼓",
+  "blocks": [
+   "夜市霓虹",
+   "像素字",
+   "像素街景",
+   "霓虹框"
+  ],
+  "img": "skin_ex/rhythm_1.png",
+  "screens": [
+   "skin_ex/rhythm_1.png",
+   "skin_ex/rhythm_2.png",
+   "skin_ex/rhythm_3.png"
+  ],
+  "strip": "skin_ex/rhythm_all.jpg",
+  "note": "示意範例（在 Figma 做的）。你用 Claude 畫出來的版面會不一樣。"
+ },
+ {
+  "game": "puzzle",
+  "title": "藍染版畫查訪簿",
+  "blocks": [
+   "藍染素雅",
+   "版畫",
+   "紙籤"
+  ],
+  "img": "skin_ex/puzzle_1.png",
+  "screens": [
+   "skin_ex/puzzle_1.png",
+   "skin_ex/puzzle_2.png",
+   "skin_ex/puzzle_3.png"
+  ],
+  "strip": "skin_ex/puzzle_all.jpg",
+  "note": "示意範例（在 Figma 做的）。你用 Claude 畫出來的版面會不一樣。"
+ },
+ {
+  "game": "sim",
+  "title": "紅金剪紙小廟",
+  "blocks": [
+   "廟埕紅金",
+   "剪紙",
+   "木牌"
+  ],
+  "img": "skin_ex/sim_1.png",
+  "screens": [
+   "skin_ex/sim_1.png",
+   "skin_ex/sim_2.png",
+   "skin_ex/sim_3.png"
+  ],
+  "strip": "skin_ex/sim_all.jpg",
+  "note": "示意範例（在 Figma 做的）。你用 Claude 畫出來的版面會不一樣。"
+ },
+ {
+  "game": "walk",
+  "title": "水彩走讀小幫手",
+  "blocks": [
+   "水彩淡色",
+   "Q 版",
+   "圓體可愛"
+  ],
+  "img": "skin_ex/walk_1.png",
+  "screens": [
+   "skin_ex/walk_1.png",
+   "skin_ex/walk_2.png",
+   "skin_ex/walk_3.png"
+  ],
+  "strip": "skin_ex/walk_all.jpg",
+  "note": "示意範例（在 Figma 做的）。你用 Claude 畫出來的版面會不一樣。"
+ }
+]

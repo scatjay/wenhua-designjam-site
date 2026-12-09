@@ -221,8 +221,6 @@ var SITE_CONFIG = {"firebase": {"apiKey": "AIzaSyBwPR0oE5VK0eBlqq8JY1B56UXy3R9cy
   }
   // 12-07：學生手機（行動網路／VPN）抓 8 MB 內容檔偶爾「Failed to fetch」。改成重試 3 次（1、3 秒後），
   // 並改用 no-cache（帶 ETag 重新驗證，沒變就 304 不重下載；原本 no-store 每換一頁都重抓整包）。
-  // 12-07：學生手機（行動網路／VPN）抓 8 MB 內容檔偶爾「Failed to fetch」。改成重試 3 次（1、3 秒後），
-  // 並改用 no-cache（帶 ETag 重新驗證，沒變就 304 不重下載；原本 no-store 每換一頁都重抓整包）。
   // 12-09：教室同時多人下載時會很慢，顯示進度；20 秒完全沒收到資料就中斷重抓。
   function fetchProgress(url) {
     var ac = typeof AbortController === 'function' ? new AbortController() : null, last = Date.now(), tm = null;

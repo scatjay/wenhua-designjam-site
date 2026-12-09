@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>連線檢查</title>
+<style>body{font:16px/1.6 "Microsoft JhengHei",system-ui,sans-serif;margin:0;padding:20px;background:#f4f6f5;color:#1f2a30}main{max-width:760px;margin:auto}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #ccd;padding:6px 4px;vertical-align:top}.ok{color:#1b7a3a;font-weight:700}.bad{color:#b3392f;font-weight:700}.wait{color:#888}</style></head>
+<body><main><h1>連線檢查（老師用）</h1><p>開著等 1 分鐘，全部跑完後拍整個畫面。不用登入，不會記錄任何個人資料。</p>
+<table id="t"></table><p id="end" class="wait">檢查中…</p></main>
+<script>
+var T=document.getElementById('t');
+function row(name){var tr=T.insertRow(),a=tr.insertCell(),b=tr.insertCell();a.textContent=name;b.textContent='…';b.className='wait';return b;}
+function set(c,ok,txt){c.textContent=txt;c.className=ok?'ok':'bad';}
+function tm(p,ms){return Promise.race([p,new Promise(function(_,n){setTimeout(function(){n(new Error('逾時 '+ms/1000+' 秒'))},ms)})]);}
+function dl(url,ms,cell){var t0=performance.now(),got=0,ac=new AbortController(),last=performance.now();
+ var iv=setInterval(function(){cell.textContent='下載中 '+(got/1048576).toFixed(1)+' MB，'+Math.round((performance.now()-t0)/1000)+' 秒';if(performance.now()-last>20000||performance.now()-t0>ms)ac.abort();},500);
+ return fetch(url+'?x='+Date.now(),{cache:'no-store',signal:ac.signal}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);var rd=r.body.getReader();function s(){return rd.read().then(function(x){if(x.done)return;got+=x.value.length;last=performance.now();return s();});}return s();})
+ .then(function(){clearInterval(iv);set(cell,true,'成功 '+(got/1048576).toFixed(1)+' MB，'+((performance.now()-t0)/1000).toFixed(1)+' 秒');},function(e){clearInterval(iv);set(cell,false,'失敗（'+(e.name==='AbortError'?'停住不動或太久':e.message)+'），收到 '+(got/1048576).toFixed(1)+' MB，'+((performance.now()-t0)/1000).toFixed(1)+' 秒');});}
+var c1=row('瀏覽器'); set(c1,true,(navigator.userAgent.match(/(Chrome|Edg|Firefox)\/[\d.]+/g)||[navigator.userAgent]).join(' ')+'｜解壓縮：'+(typeof DecompressionStream==='function'?'有':'沒有')+'｜加解密：'+(window.crypto&&crypto.subtle?'有':'沒有'));
+var DB='https://gen-lang-client-0929530380-default-rtdb.asia-southeast1.firebasedatabase.app';
+var c2=row('資料庫（一般連線）'),t2=performance.now();
+var p2=tm(fetch(DB+'/siteKeys/wenhuaJam.json?x='+Date.now()),15000).then(function(r){set(c2,r.status===401||r.status===200,'回應 '+r.status+'，'+Math.round(performance.now()-t2)+' 毫秒（401 是正常，代表連得到）');},function(e){set(c2,false,'連不到：'+e.message);});
+var c3=row('資料庫（即時連線）'),t3=performance.now();
+var p3=new Promise(function(ok){try{var w=new WebSocket('wss://gen-lang-client-0929530380-default-rtdb.asia-southeast1.firebasedatabase.app/.ws?v=5&ns=gen-lang-client-0929530380-default-rtdb');var to=setTimeout(function(){try{w.close()}catch(e){}set(c3,false,'10 秒內連不上（被擋）');ok();},10000);w.onmessage=function(){clearTimeout(to);set(c3,true,'連上，'+Math.round(performance.now()-t3)+' 毫秒');w.close();ok();};w.onerror=function(){clearTimeout(to);set(c3,false,'連線錯誤（被擋）');ok();};}catch(e){set(c3,false,String(e));ok();}});
+var c4=row('大檔：加密內容 .bin（9 MB）'),c5=row('大檔：影片 .mp4（7 MB）'),c6=row('大檔：同一包放在另一個網址');
+p2.then(function(){return p3;}).then(function(){return dl('https://scatjay.github.io/trash-chaser/payload.bin',90000,c4);})
+.then(function(){return dl('clips/mg_w14_skin.mp4',90000,c5);})
+.then(function(){return dl('https://raw.githubusercontent.com/scatjay/wenhua-designjam-site/a84697e/payload.bin',90000,c6);})
+.then(function(){var e=document.getElementById('end');e.textContent='全部跑完 '+new Date().toLocaleTimeString('zh-TW')+'，請拍整個畫面。';e.className='ok';});
+</script></body></html>
